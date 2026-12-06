@@ -62,3 +62,26 @@ func TestRunRejectsMissingConfiguration(t *testing.T) {
 		}
 	}
 }
+
+func TestRunLogsCorrelationWithoutMetricLabels(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Request-Id") == "" {
+			t.Error("missing correlation")
+		}
+		w.WriteHeader(503)
+	}))
+	defer server.Close()
+	var logs, metrics bytes.Buffer
+	_ = run(t.Context(), func(k string) string {
+		if k == "OUTLINE_URL" {
+			return server.URL
+		}
+		return "test-token"
+	}, &metrics, &logs)
+	if !strings.Contains(logs.String(), "request=") || !strings.Contains(logs.String(), "session=") {
+		t.Fatal(logs.String())
+	}
+	if strings.Contains(metrics.String(), "request=") || strings.Contains(metrics.String(), "session=") {
+		t.Fatal(metrics.String())
+	}
+}

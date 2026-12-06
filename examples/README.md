@@ -92,3 +92,20 @@ Tests use local `httptest` servers and temporary files. They do not execute
 `main` or contact the configured Outline instance. They verify saved-content
 printing, safe hook output, file/image transfers, and cleanup after a failed
 upload. All examples compile as part of the SDK's normal `go test ./...`.
+
+## resilience (autonomous)
+
+```sh
+go run ./examples/resilience
+```
+
+[resilience/main.go](resilience/main.go) starts its own local `httptest` server.
+It needs no environment variables and does not contact Outline. It demonstrates
+in-flight Max=3 with CB disabled, then CB with in-flight disabled, Burst=2 as an
+independent rate setting, and cancellation before admission. Repeated local 503s
+open only the second controller. The SDK never retries. Close raw response bodies
+to release in-flight slots, including on non-2xx responses.
+
+Stderr contains escaped correlation IDs and safe event fields; stdout contains
+metric samples without UUID labels. `hooks` now also includes escaped IDs in
+its error logs, preserving the existing metric labels.

@@ -161,3 +161,41 @@ func TestCorrelationRequestBodyOwnership(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestCorrelationEmptyRequestAndTraceOverrides(t *testing.T) {
+	c := newClient(t, WithHTTPClient(roundTrip(func(r *http.Request) (*http.Response, error) {
+		ids, ok := RequestIDsFromContext(r.Context())
+		if !ok || ids.RequestID != "" || ids.TraceID != "" {
+			t.Fatal(ids)
+		}
+		for _, header := range []string{HeaderRequestID, HeaderTraceID} {
+			v, present := r.Header[http.CanonicalHeaderKey(header)]
+			if !present || len(v) != 1 || v[0] != "" {
+				t.Fatal(r.Header)
+			}
+		}
+		return &http.Response{StatusCode: 200, Body: http.NoBody}, nil
+	})))
+	ctx := ContextWithTraceID(ContextWithRequestID(t.Context(), ""), "")
+	if err := c.Call(ctx, "auth.info", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCorrelationTraceGenerationFailure(t *testing.T) {
+	want := errors.New("entropy unavailable")
+	calls := 0
+	c := newClient(t, WithHTTPClient(roundTrip(func(*http.Request) (*http.Response, error) { t.Fatal("delegate called"); return nil, nil })))
+	c.newID = func() (uuid.UUID, error) {
+		calls++
+		if calls == 2 {
+			return uuid.Nil, want
+		}
+		return uuid.NewV7()
+	}
+	body := &correlationBody{}
+	_, err := c.Do(t.Context(), "auth.info", body, "", "")
+	if !errors.Is(err, want) || calls != 2 || body.closes != 1 || body.reads != 0 {
+		t.Fatal(err, calls, body)
+	}
+}

@@ -29,11 +29,12 @@ func run(ctx context.Context, getenv func(string) string, metrics, logs io.Write
 	// The observer can run concurrently. Serialize writes even when a caller
 	// supplies a writer that is not safe for concurrent use.
 	var mu sync.Mutex
-	observer := func(_ context.Context, event outline.RequestEvent) {
+	observer := func(ctx context.Context, event outline.RequestEvent) {
 		mu.Lock()
 		defer mu.Unlock()
 		if event.Outcome != "success" {
-			fmt.Fprintf(logs, "outline RPC headers: operation=%s status=%d outcome=%s\n", event.Operation, event.StatusCode, event.Outcome)
+			ids, _ := outline.RequestIDsFromContext(ctx)
+			fmt.Fprintf(logs, "outline RPC headers: operation=%s status=%d outcome=%s session=%q request=%q trace=%q\n", event.Operation, event.StatusCode, event.Outcome, ids.SessionID, ids.RequestID, ids.TraceID)
 		}
 		// This is a demonstration sample, not a Prometheus exporter. A real
 		// integration would aggregate events with its chosen metrics library.

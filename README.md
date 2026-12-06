@@ -291,3 +291,24 @@ These are correlation headers, not authentication tokens or W3C traceparent.
 
 From this module, `make check` runs the full autonomous `scripts/check.sh` gate;
 `make tidy` and `make tidy-check` operate only on this module's dependency graph.
+
+## Optional logical call controls
+
+```go
+cfg := resilience.DefaultConfig() // every policy is disabled
+cfg.InFlight.Enabled = true
+cfg.InFlight.Max = 3
+controller, err := resilience.New(cfg)
+if err != nil { /* handle configuration error */ }
+doer, err := controller.Wrap(&http.Client{Timeout: 30 * time.Second})
+if err != nil { /* handle transport configuration error */ }
+client, err := outline.New(instanceURL, outline.WithHTTPClient(doer))
+if err != nil { /* handle client configuration error */ }
+_ = client
+```
+
+Import `github.com/AlekseyLobanov/go-outline-api/resilience` alongside the SDK.
+For breaker-only control, start with a fresh `DefaultConfig` and set only
+`cfg.Breaker.Enabled = true`. In-flight, global rate, per-RPC rates, cooldown and
+breaker each enable independently; `Config{}` passes calls through without limits.
+See [the runnable local demonstration](examples/resilience/main.go).
