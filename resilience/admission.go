@@ -120,6 +120,9 @@ func (c *Controller) acquire(ctx context.Context, op string) (*permit, error) {
 		}
 		blocked := c.cfg.InFlight.Enabled && c.inFlight >= c.cfg.InFlight.Max
 		ready := !blocked && !next.After(now)
+		if reason == nil && queued && !deadline.After(now) {
+			reason = ErrAdmissionTimeout
+		}
 		if reason == nil && !ready {
 			if cooldown.After(deadline) {
 				reason = ErrCooldown

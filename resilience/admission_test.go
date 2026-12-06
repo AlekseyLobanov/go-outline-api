@@ -510,3 +510,26 @@ func TestRateWaitRefills(t *testing.T) {
 		r.Body.Close()
 	}
 }
+
+func TestAdmissionBudgetIncludesDelayedWakeup(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.InFlight = InFlightConfig{true, 1}
+	var held *http.Response
+	var clock *manualClock
+	cfg.Observer = func(_ context.Context, e Event) {
+		if e.Kind == EventQueued {
+			clock.advance(6 * time.Second)
+			held.Body.Close()
+		}
+	}
+	c, testClock := controller(t, cfg)
+	clock = testClock
+	w := wrap(t, c, doerFunc(func(*http.Request) (*http.Response, error) { return response(200), nil }))
+	held, _ = w.Do(request(t, t.Context()))
+	if r, err := w.Do(request(t, t.Context())); !errors.Is(err, ErrAdmissionTimeout) {
+		if r != nil {
+			r.Body.Close()
+		}
+		t.Fatalf("late admission after wait budget: %v", err)
+	}
+}
