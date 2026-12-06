@@ -2,6 +2,120 @@
 
 A typed Go client for Outline v1.13.0. Import `github.com/AlekseyLobanov/go-outline-api` for everyday operations, or its `raw` subpackage for all 153 operations in the pinned public specification and two document relationship operations. Both use the same HTTP client.
 
+## Installation
+
+Requires **Go 1.24 or newer**. In your Go module:
+
+```sh
+go get github.com/AlekseyLobanov/go-outline-api@latest
+```
+
+Import the facade as `outline`; the `raw` and optional `resilience` packages are
+part of the same module. To select a specific published release, replace
+`@latest` with its version.
+
+## Quick start
+
+Save this as `main.go` in your application. Set `OUTLINE_URL` to your Outline
+instance URL and provide `OUTLINE_TOKEN` through the process environment or your
+secret manager. This example only reads the authenticated identity.
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+    "os"
+    "time"
+
+    outline "github.com/AlekseyLobanov/go-outline-api"
+)
+
+func main() {
+    baseURL, token := os.Getenv("OUTLINE_URL"), os.Getenv("OUTLINE_TOKEN")
+    if baseURL == "" || token == "" {
+        log.Fatal("OUTLINE_URL and OUTLINE_TOKEN are required")
+    }
+    ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+    defer cancel()
+
+    client, err := outline.New(baseURL, outline.WithToken(token))
+    if err != nil {
+        log.Fatal("invalid Outline client configuration")
+    }
+    identity, err := client.Auth.Info(ctx)
+    if err != nil {
+        log.Fatal("auth.info failed; check configuration, permissions and server health")
+    }
+    fmt.Printf("user=%s workspace=%s\n", identity.User.ID, identity.Team.ID)
+}
+```
+
+```sh
+go run .
+```
+
+See the [runnable examples](examples/README.md) for document creation, Markdown
+editing, attachments, instrumentation and logical call controls.
+
+## API documentation
+
+Go package reference on pkg.go.dev:
+
+- [outline — facade](https://pkg.go.dev/github.com/AlekseyLobanov/go-outline-api)
+- [raw — typed RPC bindings](https://pkg.go.dev/github.com/AlekseyLobanov/go-outline-api/raw)
+- [resilience — optional call controls](https://pkg.go.dev/github.com/AlekseyLobanov/go-outline-api/resilience)
+
+Online reference availability depends on module publication and indexing. For
+this checkout, including unpublished additions, read the local Go documentation:
+
+```sh
+go doc github.com/AlekseyLobanov/go-outline-api
+go doc github.com/AlekseyLobanov/go-outline-api/raw.Client
+go doc github.com/AlekseyLobanov/go-outline-api/resilience.Config
+```
+
+The sections below explain API behavior, compatibility and integration testing.
+See also the [changelog](CHANGELOG.md) and [capability manifest](spec/capabilities.json).
+
+## Features and production readiness
+
+- **Stable v1 API and typed RPC coverage.** The facade handles common workflows;
+  `raw` covers 153 pinned specification operations plus two relationship RPCs.
+  Public root/raw signatures and `RequestEvent` remain compatible across v1.1.
+- **Simple metrics and logger integration.** `WithObserver` supplies operation,
+  status, outcome and header duration; resolved correlation IDs come from context.
+  Connect the callback to your logger or metrics library without adopting an SDK
+  logging backend. The [hooks example](examples/hooks/main.go) shows escaped IDs
+  in error logs and Prometheus text samples without UUID metric labels. It is a
+  sample integration, not a built-in metrics exporter.
+- **Correlation and optional protection.** UUIDv7 session/request/trace IDs are
+  automatic for API calls. Independently enable in-flight limits, global/per-RPC
+  token buckets, 429 cooldown or a circuit breaker. A separate observer exposes
+  admission and state events; the [resilience example](examples/resilience/main.go)
+  demonstrates this against a local test server.
+- **Explicit ownership and write safety.** Context deadlines and cancellation,
+  typed errors with `errors.Is`/`errors.As`, revision-guarded Markdown edits and
+  streamed file transfers fit application-controlled workflows. Storage transfers
+  use a separate unauthenticated client without SDK correlation headers. Writes
+  are not retried automatically; callers reconcile conflicts and unknown outcomes.
+- **Verified behavior for the supported server.** The release checks include
+  Go 1.24 and the current toolchain, race tests, reproducible generation and at
+  least 70% full and handwritten coverage in every Go package. The v1.1 release
+  gate passed 135 live RPC contracts on Outline v1.13.0 with persistent local
+  storage; all 155 bindings have autonomous dispatch/model coverage. These are
+  the concrete checks behind using the SDK in production for this server target.
+
+**Remaining verification work:** fresh clean-server and S3 signed POST/PUT live
+runs, mail/OAuth live scenarios, and verification of other Outline versions or
+editions. The current profile declares [20 explicit integration exceptions](#integration-exceptions);
+those methods are not all positively verified against this deployment. Signed
+POST/PUT paths are tested autonomously. Retries, distributed quotas and decisions
+about ambiguous writes remain application responsibilities. See
+[compatibility and development](#compatibility-and-development) for the precise scope.
+
 ## Read and edit Markdown
 
 ```go
