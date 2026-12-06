@@ -1,19 +1,17 @@
 package resilience
 
 import (
-	"context"
 	"math"
 	"net/http"
 	"strconv"
 	"time"
 )
 
-func (c *Controller) setCooldown(ctx context.Context, op string, resp *http.Response) {
+// cooldownResult is called under the admission mutex and never reads Body.
+func (c *Controller) cooldownResult(op string, resp *http.Response, now time.Time) *Event {
 	if !c.cfg.Cooldown.Enabled || resp.StatusCode != http.StatusTooManyRequests {
-		return
+		return nil
 	}
-	c.mu.Lock()
-	now := c.clock.Now()
 	delay := retryAfter(resp.Header.Get("Retry-After"), now, c.cfg.Cooldown.Fallback)
 	next := now.Add(delay)
 	if next.After(now) && next.After(c.cooldowns[op]) {
@@ -25,8 +23,7 @@ func (c *Controller) setCooldown(ctx context.Context, op string, resp *http.Resp
 	}
 	e := c.event(EventCooldownSet, op)
 	e.NextAllowedAt = c.cooldowns[op]
-	c.mu.Unlock()
-	c.emit(ctx, e)
+	return &e
 }
 
 func retryAfter(value string, now time.Time, fallback time.Duration) time.Duration {

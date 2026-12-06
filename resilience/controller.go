@@ -13,15 +13,19 @@ import (
 // Share it only across calls that should share quotas and availability state.
 // Use separate controllers for API and storage traffic.
 type Controller struct {
-	inFlight, pending int
-	global            *bucket
-	rates             map[string]*bucket
-	cooldowns         map[string]time.Time
-	nextCleanup       time.Time
-	cfg               Config
-	mu                sync.Mutex
-	changed           chan struct{}
-	clock             clock
+	state                       State
+	epoch                       uint64
+	failures, successes, probes uint32
+	lastFailure, openUntil      time.Time
+	inFlight, pending           int
+	global                      *bucket
+	rates                       map[string]*bucket
+	cooldowns                   map[string]time.Time
+	nextCleanup                 time.Time
+	cfg                         Config
+	mu                          sync.Mutex
+	changed                     chan struct{}
+	clock                       clock
 }
 
 // New copies and validates cfg. It starts no background operations.
@@ -31,6 +35,10 @@ func New(cfg Config) (*Controller, error) {
 		return nil, err
 	}
 	c := &Controller{cfg: copied, changed: make(chan struct{}), clock: systemClock{}, rates: make(map[string]*bucket)}
+	c.state = StateDisabled
+	if copied.Breaker.Enabled {
+		c.state = StateClosed
+	}
 	c.global = newBucket(copied.Rate)
 	for op, rate := range copied.PerOperationRates {
 		if b := newBucket(rate); b != nil {
@@ -98,18 +106,20 @@ func (w *wrapper) Do(req *http.Request) (resp *http.Response, err error) {
 			_ = req.Body.Close()
 		}
 		if !handedOff {
+			p.finish(nil, nil, true)
 			p.release()
 		}
 	}()
+	if p.stateEvent != nil {
+		w.controller.emit(req.Context(), *p.stateEvent)
+	}
 	w.controller.emit(req.Context(), p.admitted)
 	if err := req.Context().Err(); err != nil {
 		return nil, p.cancelBeforeDelegate(err)
 	}
 	delegated = true
 	resp, err = w.base.Do(req)
-	if resp != nil && err == nil {
-		w.controller.setCooldown(req.Context(), op, resp)
-	}
+	p.finish(resp, err, false)
 	if err == nil && resp != nil && resp.Body != nil {
 		resp.Body = &releaseBody{ReadCloser: resp.Body, release: p.release}
 		handedOff = true

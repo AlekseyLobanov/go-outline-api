@@ -47,6 +47,10 @@ func (b *bucket) take() {
 }
 
 type permit struct {
+	epoch      uint64
+	probe      bool
+	finishOnce sync.Once
+	stateEvent *Event
 	controller *Controller
 	ctx        context.Context
 	op         string
@@ -86,7 +90,7 @@ func (b *releaseBody) Close() error { defer b.release(); return b.ReadCloser.Clo
 func (c *Controller) notify() { close(c.changed); c.changed = make(chan struct{}) }
 
 func (c *Controller) event(kind EventKind, op string) Event {
-	return Event{Kind: kind, Operation: op, State: StateDisabled, InFlight: c.inFlight, Pending: c.pending}
+	return Event{Kind: kind, Operation: op, State: c.state, InFlight: c.inFlight, Pending: c.pending}
 }
 
 func (c *Controller) emit(ctx context.Context, e Event) {
@@ -111,6 +115,9 @@ func (c *Controller) acquire(ctx context.Context, op string) (*permit, error) {
 		} else if d, ok := ctx.Deadline(); ok && !now.Before(d) {
 			reason = context.DeadlineExceeded
 		}
+		if reason == nil {
+			reason = c.breakerRefusal(now)
+		}
 		c.cleanupCooldowns(now)
 		cooldown := c.cooldowns[op]
 		delay := max(c.global.delay(now), c.rates[op].delay(now))
@@ -120,7 +127,7 @@ func (c *Controller) acquire(ctx context.Context, op string) (*permit, error) {
 		}
 		blocked := c.cfg.InFlight.Enabled && c.inFlight >= c.cfg.InFlight.Max
 		ready := !blocked && !next.After(now)
-		if reason == nil && queued && !deadline.After(now) {
+		if reason == nil && ready && queued && !deadline.After(now) {
 			reason = ErrAdmissionTimeout
 		}
 		if reason == nil && !ready {
@@ -142,6 +149,9 @@ func (c *Controller) acquire(ctx context.Context, op string) (*permit, error) {
 			if next.After(now) {
 				e.NextAllowedAt = next
 			}
+			if reason == ErrCircuitOpen && c.state == StateOpen {
+				e.NextAllowedAt = c.openUntil
+			}
 			c.mu.Unlock()
 			c.emit(ctx, e)
 			return nil, &AdmissionError{Operation: op, Reason: reason, NextAllowedAt: e.NextAllowedAt}
@@ -155,9 +165,10 @@ func (c *Controller) acquire(ctx context.Context, op string) (*permit, error) {
 			if c.cfg.InFlight.Enabled {
 				c.inFlight++
 			}
+			stateEvent := c.startProbe(now, op)
 			e := c.event(EventAdmitted, op)
 			e.Wait = now.Sub(start)
-			p := &permit{controller: c, ctx: ctx, op: op, admitted: e}
+			p := &permit{controller: c, ctx: ctx, op: op, admitted: e, epoch: c.epoch, probe: c.state == StateHalfOpen, stateEvent: stateEvent}
 			c.mu.Unlock()
 			return p, nil
 		}
