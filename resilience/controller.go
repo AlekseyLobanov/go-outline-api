@@ -13,10 +13,15 @@ import (
 // Share it only across calls that should share quotas and availability state.
 // Use separate controllers for API and storage traffic.
 type Controller struct {
-	cfg     Config
-	mu      sync.Mutex
-	changed chan struct{}
-	clock   clock
+	inFlight, pending int
+	global            *bucket
+	rates             map[string]*bucket
+	cooldowns         map[string]time.Time
+	nextCleanup       time.Time
+	cfg               Config
+	mu                sync.Mutex
+	changed           chan struct{}
+	clock             clock
 }
 
 // New copies and validates cfg. It starts no background operations.
@@ -25,7 +30,17 @@ func New(cfg Config) (*Controller, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Controller{cfg: copied, changed: make(chan struct{}), clock: systemClock{}}, nil
+	c := &Controller{cfg: copied, changed: make(chan struct{}), clock: systemClock{}, rates: make(map[string]*bucket)}
+	c.global = newBucket(copied.Rate)
+	for op, rate := range copied.PerOperationRates {
+		if b := newBucket(rate); b != nil {
+			c.rates[op] = b
+		}
+	}
+	if copied.Cooldown.Enabled {
+		c.cooldowns = make(map[string]time.Time)
+	}
+	return c, nil
 }
 
 // Wrap decorates a logical API doer. A concrete http.Client is copied and its
@@ -60,7 +75,47 @@ type wrapper struct {
 	storage    bool
 }
 
-func (w *wrapper) Do(req *http.Request) (*http.Response, error) { return w.base.Do(req) }
+func (w *wrapper) Do(req *http.Request) (resp *http.Response, err error) {
+	op := "storage"
+	if !w.storage {
+		var ok bool
+		op, ok = raw.RequestOperation(req.Context())
+		if !ok {
+			op = "unknown"
+		}
+	}
+	p, err := w.controller.acquire(req.Context(), op)
+	if err != nil {
+		if req.Body != nil {
+			_ = req.Body.Close()
+		}
+		return nil, err
+	}
+	handedOff := false
+	delegated := false
+	defer func() {
+		if !delegated && req.Body != nil {
+			_ = req.Body.Close()
+		}
+		if !handedOff {
+			p.release()
+		}
+	}()
+	w.controller.emit(req.Context(), p.admitted)
+	if err := req.Context().Err(); err != nil {
+		return nil, p.cancelBeforeDelegate(err)
+	}
+	delegated = true
+	resp, err = w.base.Do(req)
+	if resp != nil && err == nil {
+		w.controller.setCooldown(req.Context(), op, resp)
+	}
+	if err == nil && resp != nil && resp.Body != nil {
+		resp.Body = &releaseBody{ReadCloser: resp.Body, release: p.release}
+		handedOff = true
+	}
+	return resp, err
+}
 
 type clock interface {
 	Now() time.Time
