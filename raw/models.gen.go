@@ -2623,11 +2623,9 @@ type CollectionsImportRequestFormat string
 
 // CollectionsImportResult defines model for CollectionsImportResult.
 type CollectionsImportResult struct {
-	Data *struct {
-		FileOperation *FileOperation `json:"fileOperation,omitempty"`
-	} `json:"data,omitempty"`
-	Ok     *bool `json:"ok,omitempty"`
-	Status *int  `json:"status,omitempty"`
+	Ok      *bool `json:"ok,omitempty"`
+	Status  *int  `json:"status,omitempty"`
+	Success *bool `json:"success,omitempty"`
 }
 
 // CollectionsInfoRequest defines model for CollectionsInfoRequest.
@@ -5354,11 +5352,9 @@ type RevisionsExportRequest struct {
 
 // RevisionsExportResult defines model for RevisionsExportResult.
 type RevisionsExportResult struct {
-	Data *struct {
-		FileOperation *FileOperation `json:"fileOperation,omitempty"`
-	} `json:"data,omitempty"`
-	Ok     *bool `json:"ok,omitempty"`
-	Status *int  `json:"status,omitempty"`
+	Data   *string `json:"data,omitempty"`
+	Ok     *bool   `json:"ok,omitempty"`
+	Status *int    `json:"status,omitempty"`
 }
 
 // RevisionsInfoRequest defines model for RevisionsInfoRequest.

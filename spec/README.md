@@ -22,6 +22,7 @@ A generated request/response pair describes the normal JSON representation used 
 | --- | --- |
 | Pagination | Input `limit` and `offset` are integers. Output `PageInfo` also carries `total` and `nextPath` when present. The pagination middleware constructs `nextPath` before fetching data. |
 | Documents | The default representation exposes Markdown in `data.text`. Version-specific frontend representations have different envelopes. Revision numbers are integers. The body of `documents.update` accepts a zero or positive `lastRevision`. |
+| Revision export and collection import | JSON `revisions.export` returns `data` as a Markdown string. `collections.import` returns `success: true` and schedules a background import without a FileOperation response. |
 | Exports and import | Document/revision exports support content negotiation. Nested document export returns a job. The SDK streams file uploads and downloads. `fileOperations.redirect` returns a redirect to a signed URL. |
 | Attachments | The presenter includes `id`. Upload creation accepts a client ID and defaults the content type if omitted. File storage may prescribe PUT or multipart POST. |
 | Reads and patch operations | `revisions.list` requires a document ID. `revisions.info` can select by document ID, `groups.info` by external ID and `users.info` may select the authenticated user. An omitted group name or share publication flag must survive a partial update. |

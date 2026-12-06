@@ -69,7 +69,7 @@ type updateOptions struct {
 	expectedRevision *int
 }
 
-// UpdateOption configures a Markdown replacement.
+// UpdateOption configures a Markdown edit.
 type UpdateOption func(*updateOptions)
 
 // IfRevision rejects an edit if the document no longer has the supplied
@@ -82,6 +82,10 @@ func IfRevision(revision int) UpdateOption {
 // ReplaceMarkdown replaces the complete body, including an intentionally empty
 // string. Without IfRevision the write is unconditional.
 func (s DocumentsService) ReplaceMarkdown(ctx context.Context, id, body string, opts ...UpdateOption) (*Document, error) {
+	return s.updateMarkdown(ctx, raw.DocumentsUpdateRequest{Id: id, Text: &body}, false, opts...)
+}
+
+func (s DocumentsService) updateMarkdown(ctx context.Context, req raw.DocumentsUpdateRequest, requireRevision bool, opts ...UpdateOption) (*Document, error) {
 	var in updateOptions
 	for _, opt := range opts {
 		if opt == nil {
@@ -92,7 +96,11 @@ func (s DocumentsService) ReplaceMarkdown(ctx context.Context, id, body string, 
 	if in.expectedRevision != nil && *in.expectedRevision < 0 {
 		return nil, errors.New("outline: revision must be nonnegative")
 	}
-	resp, err := s.rpc.DocumentsUpdate(ctx, raw.DocumentsUpdateRequest{Id: id, Text: &body, LastRevision: in.expectedRevision})
+	if requireRevision && in.expectedRevision == nil {
+		return nil, errors.New("outline: Markdown edit requires IfRevision")
+	}
+	req.LastRevision = in.expectedRevision
+	resp, err := s.rpc.DocumentsUpdate(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -153,4 +161,66 @@ func (s DocumentsService) SearchPage(ctx context.Context, opts SearchOptions, re
 // fetches. An error terminates the sequence after a single error result.
 func (s DocumentsService) Search(ctx context.Context, opts SearchOptions) iter.Seq2[SearchHit, error] {
 	return pages(ctx, opts.PageSize, func(req PageRequest) (*Page[SearchHit], error) { return s.SearchPage(ctx, opts, req) })
+}
+
+// AppendMarkdown appends Markdown using Outline's append mode. IfRevision is
+// required; a conflict is returned without retrying or rebasing the change.
+func (s DocumentsService) AppendMarkdown(ctx context.Context, id, body string, opts ...UpdateOption) (*Document, error) {
+	mode := raw.TextEditModeAppend
+	return s.updateMarkdown(ctx, raw.DocumentsUpdateRequest{Id: id, Text: &body, EditMode: &mode}, true, opts...)
+}
+
+// PrependMarkdown prepends Markdown using Outline's prepend mode. IfRevision
+// is required. The server controls paragraph boundaries and normalization.
+func (s DocumentsService) PrependMarkdown(ctx context.Context, id, body string, opts ...UpdateOption) (*Document, error) {
+	mode := raw.TextEditModePrepend
+	return s.updateMarkdown(ctx, raw.DocumentsUpdateRequest{Id: id, Text: &body, EditMode: &mode}, true, opts...)
+}
+
+// PatchMarkdown replaces findText using Outline's patch mode. IfRevision and
+// nonempty findText are required. Empty body deletes the matching text.
+// Matching and Markdown normalization are performed by the server.
+func (s DocumentsService) PatchMarkdown(ctx context.Context, id, findText, body string, opts ...UpdateOption) (*Document, error) {
+	if findText == "" {
+		return nil, errors.New("outline: patch requires nonempty findText")
+	}
+	mode := raw.TextEditModePatch
+	return s.updateMarkdown(ctx, raw.DocumentsUpdateRequest{Id: id, Text: &body, FindText: &findText, EditMode: &mode}, true, opts...)
+}
+
+// ListDocumentsOptions filters a document listing. PageSize controls the
+// iterator's batch size; ListPage uses its PageRequest instead. Advanced
+// filters and sorting are available through Raw().DocumentsList.
+type ListDocumentsOptions struct {
+	CollectionID     string
+	ParentDocumentID string
+	PageSize         int
+}
+
+// ListPage returns one page of Markdown documents visible to the caller.
+func (s DocumentsService) ListPage(ctx context.Context, opts ListDocumentsOptions, req PageRequest) (*Page[Document], error) {
+	body := struct {
+		CollectionID     string `json:"collectionId,omitempty"`
+		ParentDocumentID string `json:"parentDocumentId,omitempty"`
+		PageRequest
+	}{opts.CollectionID, opts.ParentDocumentID, req}
+	page, err := pageCall[raw.Document](ctx, s.rpc, "documents.list", body, req)
+	if err != nil {
+		return nil, err
+	}
+	result := &Page[Document]{Offset: page.Offset, Limit: page.Limit, Total: page.Total, Items: make([]Document, 0, len(page.Items))}
+	for _, item := range page.Items {
+		doc, err := markdownDocument(&item)
+		if err != nil {
+			return nil, err
+		}
+		result.Items = append(result.Items, *doc)
+	}
+	return result, nil
+}
+
+// List lazily iterates documents with the same filters on every page.
+// Offset pagination is not a snapshot of concurrently changing documents.
+func (s DocumentsService) List(ctx context.Context, opts ListDocumentsOptions) iter.Seq2[Document, error] {
+	return pages(ctx, opts.PageSize, func(req PageRequest) (*Page[Document], error) { return s.ListPage(ctx, opts, req) })
 }

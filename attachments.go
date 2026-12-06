@@ -80,6 +80,9 @@ func storageURL(base *url.URL, location string) (*url.URL, error) {
 func (s AttachmentsService) transfer(req *http.Request) (*http.Response, error) {
 	resp, err := s.storage.Do(req)
 	if err != nil {
+		if resp != nil && resp.Body != nil {
+			resp.Body.Close()
+		}
 		var urlErr *url.Error
 		if errors.As(err, &urlErr) {
 			err = urlErr.Err

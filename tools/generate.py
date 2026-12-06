@@ -58,6 +58,12 @@ def apply_tag_corrections(document):
     ]:
         success_schema(paths[name])["properties"]["data"] = data
     success_schema(paths["users.invite"])["properties"]["data"]["properties"]["unsent"] = array(ref("Invite"))
+    # Tagged handlers return Markdown text for a JSON revision export and
+    # acknowledge collection imports without a FileOperation envelope.
+    success_schema(paths["revisions.export"])["properties"]["data"] = STRING
+    imported = success_schema(paths["collections.import"])["properties"]
+    imported.pop("data", None)
+    imported["success"] = {"type": "boolean"}
     conf = success_schema(paths["auth.config"])["properties"]["data"]["properties"]
     conf["providers"] = array(obj(id=STRING, name=STRING, authUrl=STRING))
     conf["logo"] = STRING

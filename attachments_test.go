@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -225,5 +226,23 @@ func TestRegisteredAttachmentOnTransferFailure(t *testing.T) {
 				t.Fatalf("result %+v, error %v", a, err)
 			}
 		})
+	}
+}
+
+type failedStorage struct{ body *closeTrackingReader }
+
+func (s failedStorage) Do(*http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: 200, Body: s.body}, &url.Error{Op: "Get", URL: "https://storage.test/file?secret=signed", Err: io.ErrUnexpectedEOF}
+}
+
+func TestStorageTransportFailureClosesBodyAndRedactsURL(t *testing.T) {
+	body := &closeTrackingReader{Reader: strings.NewReader("partial")}
+	c := rpcServer(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", "https://storage.test/file?secret=signed")
+		w.WriteHeader(302)
+	}, outline.WithStorageHTTPClient(failedStorage{body}))
+	err := c.Attachments.Download(context.Background(), "a", io.Discard)
+	if !errors.Is(err, io.ErrUnexpectedEOF) || !body.closed || strings.Contains(err.Error(), "signed") {
+		t.Fatalf("storage error: %v; closed=%v", err, body.closed)
 	}
 }

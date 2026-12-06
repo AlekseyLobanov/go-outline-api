@@ -536,3 +536,38 @@ func TestOAuthClientTypeAndRegisteredRedirect(t *testing.T) {
 		t.Fatal(result, err)
 	}
 }
+
+func TestRevisionExportAndCollectionImportEnvelopes(t *testing.T) {
+	c := newClient(t, WithHTTPClient(roundTrip(func(req *http.Request) (*http.Response, error) {
+		if strings.HasSuffix(req.URL.Path, "revisions.export") {
+			return response(200, `{"data":"# Snapshot\n\nbody"}`), nil
+		}
+		return response(200, `{"success":true}`), nil
+	})))
+	exported, err := c.RevisionsExport(t.Context(), RevisionsExportRequest{Id: "revision"})
+	if err != nil || exported.Body.Data == nil || *exported.Body.Data != "# Snapshot\n\nbody" {
+		t.Fatalf("revision export: %+v %v", exported, err)
+	}
+	imported, err := c.CollectionsImport(t.Context(), CollectionsImportRequest{AttachmentId: "a"})
+	if err != nil || imported.Body.Success == nil || !*imported.Body.Success {
+		t.Fatalf("collection import: %+v %v", imported, err)
+	}
+}
+
+type closeProbe struct {
+	io.Reader
+	closed bool
+}
+
+func (b *closeProbe) Close() error { b.closed = true; return nil }
+
+func TestTransportFailureClosesReturnedBody(t *testing.T) {
+	body := &closeProbe{Reader: strings.NewReader("partial")}
+	c := newClient(t, WithHTTPClient(roundTrip(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: 200, Body: body}, io.ErrUnexpectedEOF
+	})))
+	_, err := c.DocumentsInfo(t.Context(), DocumentsInfoRequest{})
+	if !errors.Is(err, io.ErrUnexpectedEOF) || !body.closed {
+		t.Fatalf("transport error: %v; closed=%v", err, body.closed)
+	}
+}
