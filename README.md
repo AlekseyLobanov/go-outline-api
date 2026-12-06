@@ -276,3 +276,18 @@ its digest when available. Run this on a clean tested tree: the SHA argument is
 metadata, not a verification that uncommitted files match it. Do not combine
 historical runs or storage profiles. The trusted manual CI job saves the real Go
 JSON event stream; normal PR jobs never receive live credentials.
+
+## API correlation
+
+API requests automatically carry UUIDv7 `Session-Id`, `X-Request-Id` and `Trace-Id`.
+A session belongs to one raw client, including all services of its facade. Request
+and automatic trace IDs are generated independently for each logical RPC. Use
+`WithSessionID` or `ContextWithSessionID`, `ContextWithRequestID` and
+`ContextWithTraceID` for explicit overrides (including empty strings). Overrides
+need not be UUIDs; invalid HTTP header values are rejected without echoing them.
+`RequestIDsFromContext` and `RequestOperation` expose resolved metadata inside the
+HTTPDoer and observer. ID headers are never added to signed storage requests.
+These are correlation headers, not authentication tokens or W3C traceparent.
+
+From this module, `make check` runs the full autonomous `scripts/check.sh` gate;
+`make tidy` and `make tidy-check` operate only on this module's dependency graph.

@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 // HTTPDoer executes an HTTP request. Custom implementations must not forward
@@ -31,10 +33,13 @@ type RequestEvent struct {
 }
 
 type Client struct {
-	base     string
-	token    string
-	http     HTTPDoer
-	observer func(context.Context, RequestEvent)
+	base       string
+	token      string
+	http       HTTPDoer
+	observer   func(context.Context, RequestEvent)
+	session    string
+	sessionSet bool
+	newID      func() (uuid.UUID, error)
 }
 
 type Option func(*Client)
@@ -47,6 +52,10 @@ func WithObserver(f func(context.Context, RequestEvent)) Option {
 
 // New accepts the instance URL or its API root, including a deployment prefix.
 func New(baseURL string, options ...Option) (*Client, error) {
+	return newWithIDs(baseURL, uuid.NewV7, options...)
+}
+
+func newWithIDs(baseURL string, newID func() (uuid.UUID, error), options ...Option) (*Client, error) {
 	u, err := url.Parse(baseURL)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return nil, errors.New("outline: expected an HTTP(S) instance or API URL without credentials, query or fragment")
@@ -55,7 +64,7 @@ func New(baseURL string, options ...Option) (*Client, error) {
 	if !strings.HasSuffix(base, "/api") {
 		base += "/api"
 	}
-	c := &Client{base: base, http: http.DefaultClient}
+	c := &Client{base: base, http: http.DefaultClient, newID: newID}
 	for _, opt := range options {
 		if opt != nil {
 			opt(c)
@@ -73,6 +82,16 @@ func New(baseURL string, options ...Option) (*Client, error) {
 		singleHop := *h
 		singleHop.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 		c.http = &singleHop
+	}
+	if !c.sessionSet {
+		id, err := c.newID()
+		if err != nil {
+			return nil, fmt.Errorf("outline: generate session ID: %w", err)
+		}
+		c.session = id.String()
+	}
+	if !validCorrelationValue(c.session) {
+		return nil, errors.New("outline: invalid Session-Id header value")
 	}
 	return c, nil
 }
@@ -99,6 +118,15 @@ func (c *Client) Do(ctx context.Context, operation string, body io.Reader, conte
 	if c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}
+	correlated, err := c.correlate(req, operation)
+	if err != nil { // No next layer owns the request on correlation failure.
+		if req.Body != nil {
+			_ = req.Body.Close()
+		}
+		return nil, err
+	}
+	req = correlated
+	ctx = req.Context()
 	start := time.Now()
 	resp, err := c.http.Do(req)
 	if err == nil && (resp == nil || resp.Body == nil) {
