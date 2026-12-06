@@ -1,0 +1,229 @@
+package outline_test
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"testing"
+
+	outline "github.com/AlekseyLobanov/go-outline-api"
+)
+
+type closeTrackingReader struct {
+	io.Reader
+	closed bool
+}
+
+func (r *closeTrackingReader) Close() error { r.closed = true; return nil }
+
+func TestSignedUploads(t *testing.T) {
+	const content = "some bytes"
+	for _, mode := range []string{"post", "put"} {
+		t.Run(mode, func(t *testing.T) {
+			var uploads atomic.Int32
+			storage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				uploads.Add(1)
+				if r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+					t.Error("credential reached storage")
+				}
+				if r.ContentLength < 0 {
+					t.Error("missing Content-Length")
+				}
+				switch mode {
+				case "put":
+					if r.Method != "PUT" || r.Header.Get("Cache-Control") != "max-age=31557600" || r.ContentLength != int64(len(content)) {
+						t.Errorf("signed request: %s, %v, %d", r.Method, r.Header, r.ContentLength)
+					}
+					data, err := io.ReadAll(r.Body)
+					if err != nil || string(data) != content {
+						t.Errorf("body=%s err=%v", data, err)
+					}
+				case "post":
+					if r.Method != "POST" {
+						t.Error(r.Method)
+					}
+					if err := r.ParseMultipartForm(65536); err != nil {
+						t.Error(err)
+						return
+					}
+					if r.FormValue("key") != "images/afile" || r.FormValue("sig") != "signed" {
+						t.Error("missing signed fields")
+					}
+					f, h, err := r.FormFile("file")
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					defer f.Close()
+					data, err := io.ReadAll(f)
+					if err != nil || h.Filename != "photo.txt" || string(data) != content {
+						t.Errorf("file: %s %q %v", h.Filename, data, err)
+					}
+				}
+				w.WriteHeader(http.StatusNoContent)
+			}))
+			defer storage.Close()
+			c := rpcServer(t, func(w http.ResponseWriter, r *http.Request) {
+				req := readRequest(t, r)
+				if r.URL.Path != "/api/attachments.create" || req["documentId"] != "doc" || req["size"] != float64(len(content)) || req["contentType"] != "text/plain" {
+					t.Errorf("RPC: %s %+v", r.URL, req)
+				}
+				ticket := map[string]any{"mode": mode, "attachment": map[string]string{"id": "att", "url": "/api/attachments.redirect?id=att", "name": "photo.txt"}}
+				if mode == "put" {
+					ticket["url"] = storage.URL + "/object?signature=token"
+					ticket["headers"] = map[string]string{"Content-Type": "text/plain", "Content-Length": strconv.Itoa(len(content)), "Cache-Control": "max-age=31557600"}
+				} else {
+					ticket["uploadUrl"] = storage.URL + "/form"
+					ticket["form"] = map[string]string{"key": "images/afile", "sig": "signed"}
+				}
+				respond(t, w, map[string]any{"data": ticket})
+			}, outline.WithStorageHTTPClient(storage.Client()))
+			r := &closeTrackingReader{Reader: strings.NewReader(content)}
+			attachment, err := c.Attachments.Upload(context.Background(), outline.UploadOptions{Name: "photo.txt", DocumentID: "doc", ContentType: "text/plain", Size: int64(len(content))}, r)
+			if err != nil || attachment.ID != "att" || r.closed || uploads.Load() != 1 {
+				t.Fatalf("result %+v err %v closed %v count %d", attachment, err, r.closed, uploads.Load())
+			}
+		})
+	}
+}
+
+func TestLocalStorageAndDownloadRedirect(t *testing.T) {
+	var apiCalls, storageCalls atomic.Int32
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/attachments.create", "/api/attachments.redirect":
+			apiCalls.Add(1)
+			if r.Header.Get("Authorization") != "Bearer token" {
+				t.Error("missing API token")
+			}
+			if r.URL.Path == "/api/attachments.create" {
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprint(w, `{"data":{"mode":"post","uploadUrl":"/api/files.create","form":{"sig":"local-signature"},"attachment":{"id":"a"}}}`)
+			} else {
+				http.Redirect(w, r, "/api/files.get?sig=signed", http.StatusFound)
+			}
+		case "/api/files.create", "/api/files.get", "/data/file":
+			storageCalls.Add(1)
+			if auth := r.Header.Get("Authorization"); auth != "" {
+				t.Errorf("storage received %q", auth)
+			}
+			switch r.URL.Path {
+			case "/api/files.create":
+				if err := r.ParseMultipartForm(1024); err != nil || r.FormValue("sig") != "local-signature" {
+					t.Errorf("form: %v", err)
+				}
+			case "/api/files.get":
+				if r.Method != "GET" || r.URL.Query().Get("sig") != "signed" {
+					t.Errorf("signed GET: %s %s", r.Method, r.URL)
+				}
+				http.Redirect(w, r, "/data/file", http.StatusTemporaryRedirect)
+			case "/data/file":
+				fmt.Fprint(w, "hello")
+			}
+		default:
+			t.Errorf("unexpected path %s", r.URL.Path)
+		}
+	}))
+	defer s.Close()
+	c, err := outline.New(s.URL, outline.WithToken("token"), outline.WithHTTPClient(s.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	_, err = c.Attachments.Upload(ctx, outline.UploadOptions{Name: "a", Size: 0}, strings.NewReader(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	err = c.Attachments.Download(ctx, "a", &buf)
+	if err != nil || buf.String() != "hello" || apiCalls.Load() != 2 || storageCalls.Load() != 3 {
+		t.Fatalf("body=%q err=%v calls=%d/%d", buf.String(), err, apiCalls.Load(), storageCalls.Load())
+	}
+}
+
+func TestCrossOriginDownloadAndErrors(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			t.Error("leaked API authorization")
+		}
+		if r.URL.Path == "/private" {
+			w.WriteHeader(403)
+			return
+		}
+		fmt.Fprint(w, "data")
+	}))
+	defer s.Close()
+	c := rpcServer(t, func(w http.ResponseWriter, r *http.Request) {
+		b := readRequest(t, r)
+		switch b["id"] {
+		case "ok":
+			w.Header().Set("Location", s.URL+"/obj")
+			w.WriteHeader(302)
+		case "storage-error":
+			w.Header().Set("Location", s.URL+"/private")
+			w.WriteHeader(302)
+		case "bad-url":
+			w.Header().Set("Location", "file:///etc/hosts")
+			w.WriteHeader(302)
+		case "no-location":
+			w.WriteHeader(302)
+		case "api-error":
+			w.WriteHeader(404)
+			fmt.Fprint(w, `{"error":"not_found"}`)
+		}
+	})
+	ctx := context.Background()
+	var buf bytes.Buffer
+	if err := c.Attachments.Download(ctx, "ok", &buf); err != nil || buf.String() != "data" {
+		t.Fatal(buf.String(), err)
+	}
+	var storageErr *outline.StorageError
+	if err := c.Attachments.Download(ctx, "storage-error", io.Discard); !errors.As(err, &storageErr) || storageErr.StatusCode != 403 {
+		t.Fatal(err)
+	}
+	if err := c.Attachments.Download(ctx, "api-error", io.Discard); !errors.Is(err, outline.ErrNotFound) {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"bad-url", "no-location"} {
+		if err := c.Attachments.Download(ctx, id, io.Discard); err == nil {
+			t.Fatal("accepted", id)
+		}
+	}
+	if err := c.Attachments.Download(ctx, "ok", nil); err == nil {
+		t.Fatal("accepted nil destination")
+	}
+}
+
+func TestRegisteredAttachmentOnTransferFailure(t *testing.T) {
+	storage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(503) }))
+	defer storage.Close()
+	for _, mode := range []string{"storage-failure", "wrong-size", "bad-mode", "bad-url", "bad-header"} {
+		t.Run(mode, func(t *testing.T) {
+			c := rpcServer(t, func(w http.ResponseWriter, r *http.Request) {
+				ticket := map[string]any{"attachment": map[string]string{"id": "created-id"}, "mode": "put", "url": storage.URL + "?signature=do-not-log"}
+				switch mode {
+				case "wrong-size":
+					ticket["headers"] = map[string]string{"Content-Length": "7"}
+				case "bad-mode":
+					ticket["mode"] = "unknown"
+				case "bad-url":
+					ticket["url"] = "file:///example"
+				case "bad-header":
+					ticket["headers"] = map[string]string{"Authorization": "forbidden"}
+				}
+				respond(t, w, map[string]any{"data": ticket})
+			})
+			a, err := c.Attachments.Upload(context.Background(), outline.UploadOptions{Name: "x", Size: 1}, strings.NewReader("x"))
+			if err == nil || a == nil || a.ID != "created-id" || strings.Contains(err.Error(), "do-not-log") {
+				t.Fatalf("result %+v, error %v", a, err)
+			}
+		})
+	}
+}
