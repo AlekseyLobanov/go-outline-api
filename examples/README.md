@@ -1,8 +1,7 @@
 # Runnable API client examples
 
 These programs belong to the `go-outline-api` SDK. Run the commands below
-from the SDK repository root, which is `libs/go-outline-api/` in the parent
-workspace. They use only this SDK and the Go standard library.
+from the SDK repository root. They use only this SDK and the Go standard library.
 
 Provide `OUTLINE_URL` and `OUTLINE_TOKEN` in the process environment using
 your secret manager or shell. Do not put a token in command-line arguments
@@ -69,8 +68,8 @@ have a recognizable image content type, such as PNG or JPEG.
 The example closes its input and output files; the SDK closes the download
 HTTP bodies. Files stream without buffering the whole source. Storage
 requests use the SDK's unauthenticated storage client, separate from the
-API client. Signed upload modes come from your Outline configuration; running
-on local storage does not prove S3 compatibility.
+API client. Signed upload modes come from your Outline configuration;
+filesystem-backed storage and S3 require separate integration verification.
 
 On completion or error it deletes only attachments and the document created
 by this invocation. `documents.delete` uses the ordinary Outline deletion

@@ -53,26 +53,24 @@ The autonomous `TestCapabilityManifest` catches inventory drift. Public Go API
 availability, deployment capability, wire dispatch, statement coverage and live
 semantic verification are separate properties.
 
-The supported current release profile is **persistent-dev-local** against
-Outline **v1.13.0**, with explicit owner-approved exceptions:
+Release verification targets Outline **v1.13.0** with filesystem-backed
+storage and these explicit integration exceptions:
 
-- Clean local/S3 signed POST/S3 signed PUT jobs are deferred because the Docker
-  host is unavailable. Historical runs are not evidence for the current SHA.
+- Clean-installation and S3 signed POST/PUT live verification remain outstanding.
+  Autonomous signed POST/PUT tests cover the SDK transport paths.
 - `users.notificationsSubscribe`, `users.notificationsUnsubscribe`,
   `users.resendInvite`, all `oauthClients.*` and `oauthAuthentications.*`:
   mail/OAuth integration tests are outside the current v1 scope, without
   classifying these RPCs as unavailable. No OAuth integration scenario is
   created, including configuration-only client lifecycles.
 - `documents.empty_trash`, `collections.export_all`, `auth.delete` require the
-  separate disposable profile and are excluded from the current shared
-  persistent-workspace release gate. In particular `auth.delete` revokes all
-  sessions/API tokens for its identity; it must never target the runner.
+  separate disposable profile and are excluded from standard release verification.
+  In particular `auth.delete` revokes all sessions/API tokens for its identity; it must never target the runner.
 - The five `dataAttributes.*` operations and `documents.answerQuestion` have no
   corresponding route in the inspected [public tagged API registry][registry]
-  or `server/routes/api` and `plugins` source trees. The local deployment also
-  returned the unknown-route control response. Private plugins/editions can
-  register additional routes, so this is not a claim about every Outline
-  installation. The public raw methods retain their pinned spec contracts.
+  or `server/routes/api` and `plugins` source trees, and have no positive live
+  verification. Private plugins/editions can register additional routes, so this
+  is not a claim about every Outline installation. The public raw methods retain their pinned spec contracts.
 
 `documents.insights` is present in the public tagged distribution: the
 [handler][insights] checks document access and `insightsEnabled`. A 403 for an

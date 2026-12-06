@@ -68,8 +68,7 @@ Go package reference on pkg.go.dev:
 - [raw — typed RPC bindings](https://pkg.go.dev/github.com/AlekseyLobanov/go-outline-api/raw)
 - [resilience — optional call controls](https://pkg.go.dev/github.com/AlekseyLobanov/go-outline-api/resilience)
 
-Online reference availability depends on module publication and indexing. For
-this checkout, including unpublished additions, read the local Go documentation:
+You can also inspect the API with Go's built-in documentation command:
 
 ```sh
 go doc github.com/AlekseyLobanov/go-outline-api
@@ -104,15 +103,15 @@ See also the [changelog](CHANGELOG.md) and [capability manifest](spec/capabiliti
 - **Verified behavior for the supported server.** The release checks include
   Go 1.24 and the current toolchain, race tests, reproducible generation and at
   least 70% full and handwritten coverage in every Go package. The v1.1 release
-  gate passed 135 live RPC contracts on Outline v1.13.0 with persistent local
+  gate passed 135 live RPC contracts on Outline v1.13.0 with filesystem-backed
   storage; all 155 bindings have autonomous dispatch/model coverage. These are
   the concrete checks behind using the SDK in production for this server target.
 
-**Remaining verification work:** fresh clean-server and S3 signed POST/PUT live
+**Remaining verification work:** clean-installation and S3 signed POST/PUT live
 runs, mail/OAuth live scenarios, and verification of other Outline versions or
-editions. The current profile declares [20 explicit integration exceptions](#integration-exceptions);
-those methods are not all positively verified against this deployment. Signed
-POST/PUT paths are tested autonomously. Retries, distributed quotas and decisions
+editions. Release verification declares [20 explicit integration exceptions](#integration-exceptions);
+those methods do not all have positive live verification for the supported
+configuration. Signed POST/PUT paths are tested autonomously. Retries, distributed quotas and decisions
 about ambiguous writes remain application responsibilities. See
 [compatibility and development](#compatibility-and-development) for the precise scope.
 
@@ -146,7 +145,7 @@ content; [`hooks`](examples/hooks) shows safe error logging and a Prometheus
 text metric through the public observer; [`attachments`](examples/attachments)
 streams a local file and image, links them in its own document and downloads them.
 Run them from this SDK repository, with the explicit environment described in
-the examples guide. They do not require the parent outline-workflow repository.
+the examples guide.
 
 Get returns a Markdown body without the title, plus the document ID and current revision. The standard API representation is used. IfRevision sets lastRevision, including zero. Omitting IfRevision performs an unconditional replacement. Writes have one attempt. A timeout after sending a write may leave its outcome unknown. A caller that reads and edits shared notes should pass the revision from Get.
 
@@ -280,7 +279,7 @@ Normal `go test ./...` and `./scripts/check.sh` do not contact Outline. The gate
 forces integration flags off even when credentials are inherited. Local
 `httptest` servers still exercise the real HTTP transport. Live checks compile
 as ordinary `_test.go` files in this module and use only Go's standard testing
-tools. They never read a private key file or provision a workspace.
+tools. Live tests require an explicitly configured test installation.
 
 Provide `OUTLINE_URL` and `OUTLINE_TOKEN` through the process environment. The
 URL must be HTTP(S), without userinfo, query or fragment; it may end in `/api`.
@@ -310,7 +309,7 @@ INTEGRATION_TESTS=1 INTEGRATION_TESTS_WRITE=1 \
 | `INTEGRATION_TESTS_WRITE` | Empty/`0` disables writes; `1` permits owned fixture creation and cleanup. The main flag must also be `1`. Invalid values fail when integration is enabled. |
 | `OUTLINE_TEST_WORKSPACE_ID` | Required for writes and checked against `Auth.Info.Team.ID` before any mutation. It must identify your own test installation. |
 | `OUTLINE_TEST_COLLECTION_ID` | Required dedicated test collection; availability is checked before any mutation. The runner does not rename/delete this supplied collection. It creates its own collections for lifecycle tests and deletes only returned fixture IDs. |
-| `INTEGRATION_TESTS_DISPOSABLE` | Empty/`0` is the current release profile. `1` requires writes plus a separately provisioned disposable workspace; enables workspace export. Never use it to bypass the workspace check or point it at a shared persistent workspace. Empty-trash and identity-wide logout scenarios remain excluded from this release profile. |
+| `INTEGRATION_TESTS_DISPOSABLE` | Empty/`0` keeps workspace-wide export disabled. `1` requires writes plus a separately provisioned disposable workspace; enables workspace export. Never use it to bypass the workspace check or point it at a shared persistent workspace. Empty-trash and identity-wide logout scenarios are not exercised. |
 | `OUTLINE_TEST_MEMBER_TOKEN` | Optional externally provisioned secondary identity in the same workspace, different from the runner. It must be disposable and have no existing notifications: `update_all` affects that recipient's entire notification list. The provisioner owns removing the identity afterwards. |
 | `OUTLINE_TEST_APP_COOKIE`, `OUTLINE_TEST_APP_CSRF` | Optional complete APP-session fixture, provided together. Used only for creating/verifying/revoking its own new API key. Cookie mode exercises the server's CSRF protection. |
 | `OUTLINE_TEST_APP_TOKEN` | Alternative APP session bearer, mutually exclusive with cookie/CSRF. This is a session token, not a normal API key; bearer transport does not exercise cookie CSRF protection. |
@@ -335,10 +334,9 @@ a two-minute context, writes six minutes, and each RPC a 30-second HTTP timeout.
 Use `-count=1`; do not run mutating suites concurrently against one installation.
 
 Missing optional identity/APP fixtures produce explicit skips. They are required
-for a complete current release-profile report. A green diagnostic `go test` with
-skips does not constitute that report. Fixture creation, SMTP/OAuth configuration
-and server orchestration belong to the external test installation. No public SDK
-test depends on a parent repository, Docker socket or private bootstrap helper.
+for a complete integration report. A green diagnostic `go test` with skips does
+not constitute that report. Configure the test installation and provision the
+required fixtures before running live checks.
 
 ### Integration exceptions
 
@@ -348,40 +346,40 @@ promise. Fixing an upstream schema mistake after v1 does not permit silently
 breaking a public signature in a patch release. Other server versions require
 separate verification.
 
-The current **persistent-dev-local** release gate accounts for all **155** RPCs
-in [`spec/capabilities.json`](spec/capabilities.json). It requires positive live
+Release verification accounts for all **155** RPCs in
+[`spec/capabilities.json`](spec/capabilities.json). It requires positive live
 scenarios for **135** contracts and records **20** explicit exceptions:
 
 - Mail/OAuth: `users.notificationsSubscribe`, `users.notificationsUnsubscribe`,
   `users.resendInvite`, all `oauthClients.*` and `oauthAuthentications.*` have no
-  integration tests in the agreed v1 scope. This does not classify them as
+  integration tests in this release. This does not classify them as
   unsupported. Autonomous dispatch/model tests still cover their SDK bindings.
 - `documents.empty_trash`, `collections.export_all`, `auth.delete` require
-  separate disposable infrastructure and are excluded from the current shared
-  persistent-workspace gate. Logout revokes all credentials of its identity.
+  a disposable test installation and are excluded from the standard integration
+  profile. Logout revokes all credentials of its identity.
 - Five `dataAttributes.*` operations and `documents.answerQuestion` are absent
-  from the inspected public v1.13.0 API/plugin source trees and match the local
-  unknown-route control. This is a deployment exception, not a statement about
-  private editions/plugins. See [pinned sources and limitations](spec/README.md).
+  from the inspected public v1.13.0 API/plugin source trees and have no positive
+  live verification. Private editions/plugins may provide them. See
+  [pinned sources and limitations](spec/README.md).
 
-Clean local, S3 signed POST and S3 signed PUT jobs are deferred because the
-Docker host is unavailable. Historical S3 evidence is not credited to the current
-SDK commit. Autonomous signed POST/PUT tests remain mandatory. The current gate
-uses the existing dev compose local storage and does not claim clean-server or
-fresh S3 verification. Unsupported configurations, deferred scope and actual
-positive verification are recorded separately.
+Live release verification covers filesystem-backed storage. Clean-installation
+and S3 signed POST/PUT live verification remain outstanding; autonomous signed
+POST/PUT tests cover the SDK transport paths. Verification status is reported
+separately from API availability.
 
 `scripts/readiness.py` summarizes one root-package `go test -json` run. It ignores
 Output text, records metadata/digests, and distinguishes executed pass/fail/skip
 from missing events. A filtered or skipped test cannot count as passed; a failure
-dominates a successful repeat. Generate evidence for the exact clean SDK commit:
+dominates a successful repeat. Set `STORAGE_PROFILE` to the applicable profile
+listed by `python3 scripts/readiness.py --help`, then generate evidence for the
+exact clean SDK commit:
 
 ```sh
 python3 scripts/readiness.py integration-events.json \
     --sdk-sha "$(git rev-parse HEAD)" \
     --outline-version 1.13.0 \
     --outline-image docker.io/outlinewiki/outline:1.13.0 \
-    --storage-profile persistent-dev-local \
+    --storage-profile "$STORAGE_PROFILE" \
     --output integration-readiness.json --require-complete
 ```
 
