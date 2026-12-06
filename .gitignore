@@ -1,1 +1,4 @@
 /coverage.out
+__pycache__/
+/integration-events.json
+/integration-readiness.json

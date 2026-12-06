@@ -1,0 +1,2126 @@
+{
+  "schema_version": 1,
+  "server_version": "1.13.0",
+  "server_commit": "f1f5fd364842916af8c4996c75ee3bed3b30aad4",
+  "spec_sha256": "b80651c70b8fce3bdc7a6d49c92bf2ae9a9d8667bfea55b12e913e5bc3d79963",
+  "generator": "oapi-codegen@v2.7.0 + tools/generate.py",
+  "release_profile": "persistent-dev-local",
+  "profile_exceptions": [
+    {
+      "profile": "clean-local",
+      "reason": "Docker host is unavailable; owner deferred clean-server checks for current v1."
+    },
+    {
+      "profile": "s3-post",
+      "reason": "Docker host is unavailable; current v1 live verification uses dev compose local storage."
+    },
+    {
+      "profile": "s3-put",
+      "reason": "Docker host is unavailable; current v1 live verification uses dev compose local storage."
+    }
+  ],
+  "operations": {
+    "accessRequests.approve": {
+      "sources": [
+        "spec/outline.json#/paths/~1accessRequests.approve/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/accessRequests/accessRequests.ts#L88"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/access_request_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_MEMBER_TOKEN: different externally provisioned disposable identity in the same workspace"
+    },
+    "accessRequests.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1accessRequests.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/accessRequests/accessRequests.ts#L17"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/access_request_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_MEMBER_TOKEN: different externally provisioned disposable identity in the same workspace"
+    },
+    "accessRequests.dismiss": {
+      "sources": [
+        "spec/outline.json#/paths/~1accessRequests.dismiss/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/accessRequests/accessRequests.ts#L140"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/access_request_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_MEMBER_TOKEN: different externally provisioned disposable identity in the same workspace"
+    },
+    "accessRequests.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1accessRequests.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/accessRequests/accessRequests.ts#L55"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/access_request_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_MEMBER_TOKEN: different externally provisioned disposable identity in the same workspace"
+    },
+    "apiKeys.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1apiKeys.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/apiKeys/apiKeys.ts#L19"
+      ],
+      "auth": "app_session; cookie transport additionally requires CSRF",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/api_key_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_APP_TOKEN or the mutually exclusive OUTLINE_TEST_APP_COOKIE + OUTLINE_TEST_APP_CSRF fixture profile"
+    },
+    "apiKeys.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1apiKeys.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/apiKeys/apiKeys.ts#L116"
+      ],
+      "auth": "app_session; cookie transport additionally requires CSRF",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/api_key_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_APP_TOKEN or the mutually exclusive OUTLINE_TEST_APP_COOKIE + OUTLINE_TEST_APP_CSRF fixture profile"
+    },
+    "apiKeys.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1apiKeys.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/apiKeys/apiKeys.ts#L48"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/apiKeys.list"
+      ],
+      "exception": null
+    },
+    "attachments.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1attachments.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/attachments/attachments.ts#L112"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/attachment_round_trip",
+        "TestIntegration/write/collection_zip_import",
+        "TestIntegration/write/delete_owned_attachment"
+      ],
+      "exception": null
+    },
+    "attachments.createFromUrl": {
+      "sources": [
+        "spec/outline.json#/paths/~1attachments.createFromUrl/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/attachments/attachments.ts#L226"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/attachment_from_data_url"
+      ],
+      "exception": null
+    },
+    "attachments.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1attachments.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/attachments/attachments.ts#L294"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/attachment_from_data_url",
+        "TestIntegration/write/delete_owned_attachment"
+      ],
+      "exception": null
+    },
+    "attachments.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1attachments.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/attachments/attachments.ts#L66"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/attachments.list"
+      ],
+      "exception": null
+    },
+    "attachments.redirect": {
+      "sources": [
+        "spec/outline.json#/paths/~1attachments.redirect/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/attachments/attachments.ts#L355"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/attachment_from_data_url",
+        "TestIntegration/write/attachment_round_trip",
+        "TestIntegration/write/delete_owned_attachment"
+      ],
+      "exception": null
+    },
+    "auth.config": {
+      "sources": [
+        "spec/outline.json#/paths/~1auth.config/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/auth/auth.ts#L32"
+      ],
+      "auth": "anonymous; authenticated calls are also accepted",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/workspace_configuration"
+      ],
+      "exception": null
+    },
+    "auth.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1auth.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/auth/auth.ts#L193"
+      ],
+      "auth": "app_session; cookie transport additionally requires CSRF",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "global",
+      "scenarios": [],
+      "exception": {
+        "category": "disposable_profile",
+        "reason": "Requires a separately provisioned disposable workspace/identity; excluded from current persistent-dev release gate. Never run on the shared persistent sandbox.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "auth.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1auth.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/auth/auth.ts#L125"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/read/identity"
+      ],
+      "exception": null
+    },
+    "collections.add_group": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.add_group/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L235"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "collections.add_user": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.add_user/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L390"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/direct_collection_access"
+      ],
+      "exception": null
+    },
+    "collections.archive": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.archive/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L860"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "collections.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L59"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access",
+        "TestIntegration/write/create_collection"
+      ],
+      "exception": null
+    },
+    "collections.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L831"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "collections.documents": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.documents/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L168"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/read/document/tree",
+        "TestIntegration/write/tree"
+      ],
+      "exception": null
+    },
+    "collections.duplicate": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.duplicate/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L116"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "collections.export": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.export/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L533"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_export_markdown_zip"
+      ],
+      "exception": null
+    },
+    "collections.export_all": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.export_all/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L567"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "global",
+      "scenarios": [
+        "TestIntegration/write/workspace_export_zip"
+      ],
+      "exception": {
+        "category": "disposable_profile",
+        "reason": "Requires a separately provisioned disposable workspace/identity; excluded from current persistent-dev release gate. Never run on the shared persistent sandbox.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "collections.group_memberships": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.group_memberships/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L325"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "collections.import": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.import/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L189"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_zip_import"
+      ],
+      "exception": null
+    },
+    "collections.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L146"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access",
+        "TestIntegration/write/move_owned_collection"
+      ],
+      "exception": null
+    },
+    "collections.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L720"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/read/collections",
+        "TestIntegration/write/collection_list",
+        "TestIntegration/write/collection_zip_import"
+      ],
+      "exception": null
+    },
+    "collections.memberships": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.memberships/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L472"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/collections.memberships",
+        "TestIntegration/write/direct_collection_access"
+      ],
+      "exception": null
+    },
+    "collections.move": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.move/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L941"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/move_owned_collection"
+      ],
+      "exception": null
+    },
+    "collections.remove_group": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.remove_group/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L284"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "collections.remove_user": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.remove_user/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L439"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/direct_collection_access"
+      ],
+      "exception": null
+    },
+    "collections.restore": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.restore/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L891"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "collections.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1collections.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/collections/collections.ts#L596"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_lifecycle_and_group_access"
+      ],
+      "exception": null
+    },
+    "comments.add_reaction": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.add_reaction/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L400"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L26"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L294"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L133"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L162"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.remove_reaction": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.remove_reaction/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L456"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.resolve": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.resolve/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L328"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.unresolve": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.unresolve/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L364"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "comments.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1comments.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/comments/comments.ts#L218"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "dataAttributes.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1dataAttributes.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "not implemented by inspected public tagged distribution; plugin/private-edition availability is not asserted",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "absent_public_route",
+        "reason": "No matching handler in pinned public server/routes/api or plugins; API registration index has no matching module. Local control probes match unknown-route 404. This does not classify private plugin editions.",
+        "source": "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      }
+    },
+    "dataAttributes.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1dataAttributes.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "not implemented by inspected public tagged distribution; plugin/private-edition availability is not asserted",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "absent_public_route",
+        "reason": "No matching handler in pinned public server/routes/api or plugins; API registration index has no matching module. Local control probes match unknown-route 404. This does not classify private plugin editions.",
+        "source": "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      }
+    },
+    "dataAttributes.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1dataAttributes.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "not implemented by inspected public tagged distribution; plugin/private-edition availability is not asserted",
+      "effect": "read",
+      "scenarios": [],
+      "exception": {
+        "category": "absent_public_route",
+        "reason": "No matching handler in pinned public server/routes/api or plugins; API registration index has no matching module. Local control probes match unknown-route 404. This does not classify private plugin editions.",
+        "source": "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      }
+    },
+    "dataAttributes.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1dataAttributes.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "not implemented by inspected public tagged distribution; plugin/private-edition availability is not asserted",
+      "effect": "read",
+      "scenarios": [],
+      "exception": {
+        "category": "absent_public_route",
+        "reason": "No matching handler in pinned public server/routes/api or plugins; API registration index has no matching module. Local control probes match unknown-route 404. This does not classify private plugin editions.",
+        "source": "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      }
+    },
+    "dataAttributes.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1dataAttributes.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "not implemented by inspected public tagged distribution; plugin/private-edition availability is not asserted",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "absent_public_route",
+        "reason": "No matching handler in pinned public server/routes/api or plugins; API registration index has no matching module. Local control probes match unknown-route 404. This does not classify private plugin editions.",
+        "source": "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      }
+    },
+    "documents.add_group": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.add_group/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L2033"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/document_group_access"
+      ],
+      "exception": null
+    },
+    "documents.add_user": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.add_user/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1896"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/direct_document_access"
+      ],
+      "exception": null
+    },
+    "documents.answerQuestion": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.answerQuestion/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "not implemented by inspected public tagged distribution; plugin/private-edition availability is not asserted",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "absent_public_route",
+        "reason": "No matching handler in pinned public server/routes/api or plugins; API registration index has no matching module. Local control probes match unknown-route 404. This does not classify private plugin editions.",
+        "source": "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87"
+      }
+    },
+    "documents.archive": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.archive/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1637"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/copy_move_archive_restore_trash"
+      ],
+      "exception": null
+    },
+    "documents.archived": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.archived/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L457"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/documents.archived"
+      ],
+      "exception": null
+    },
+    "documents.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1817"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/draft"
+      ],
+      "exception": null
+    },
+    "documents.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1668"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/copy_move_archive_restore_trash"
+      ],
+      "exception": null
+    },
+    "documents.deleted": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.deleted/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L514"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/copy_move_archive_restore_trash",
+        "TestIntegration/write/documents.deleted"
+      ],
+      "exception": null
+    },
+    "documents.documents": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.documents/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L903"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/stream_import_tree_templatize_unpublish"
+      ],
+      "exception": null
+    },
+    "documents.drafts": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.drafts/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L640"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/documents.drafts"
+      ],
+      "exception": null
+    },
+    "documents.duplicate": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.duplicate/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1503"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/copy_move_archive_restore_trash"
+      ],
+      "exception": null
+    },
+    "documents.empty_trash": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.empty_trash/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L2257"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "global",
+      "scenarios": [],
+      "exception": {
+        "category": "disposable_profile",
+        "reason": "Requires a separately provisioned disposable workspace/identity; excluded from current persistent-dev release gate. Never run on the shared persistent sandbox.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "documents.export": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.export/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L932"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/markdown_export"
+      ],
+      "exception": null
+    },
+    "documents.group_memberships": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.group_memberships/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L2193"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/document_group_access",
+        "TestIntegration/write/documents.group_memberships"
+      ],
+      "exception": null
+    },
+    "documents.import": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.import/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1741"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/stream_import_tree_templatize_unpublish"
+      ],
+      "exception": null
+    },
+    "documents.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L697"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/read/document",
+        "TestIntegration/write/compare_and_swap",
+        "TestIntegration/write/draft",
+        "TestIntegration/write/facade_edit_modes_and_race"
+      ],
+      "exception": null
+    },
+    "documents.insights": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.insights/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L780"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/insights_owned_document"
+      ],
+      "exception": null
+    },
+    "documents.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L181"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/read/documents",
+        "TestIntegration/write/collection_zip_import",
+        "TestIntegration/write/documents.list",
+        "TestIntegration/write/facade_edit_modes_and_race"
+      ],
+      "exception": null
+    },
+    "documents.memberships": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.memberships/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L2133"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/direct_document_access",
+        "TestIntegration/write/documents.memberships"
+      ],
+      "exception": null
+    },
+    "documents.move": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.move/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1581"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/copy_move_archive_restore_trash"
+      ],
+      "exception": null
+    },
+    "documents.remove_group": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.remove_group/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L2090"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/document_group_access"
+      ],
+      "exception": null
+    },
+    "documents.remove_user": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.remove_user/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1981"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/direct_document_access"
+      ],
+      "exception": null
+    },
+    "documents.restore": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.restore/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1137"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/copy_move_archive_restore_trash"
+      ],
+      "exception": null
+    },
+    "documents.search": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.search/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1213"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/read/document/search",
+        "TestIntegration/write/search_pages"
+      ],
+      "exception": null
+    },
+    "documents.search_titles": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.search_titles/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1163"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/documents.search_titles"
+      ],
+      "exception": null
+    },
+    "documents.templatize": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.templatize/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1379"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/stream_import_tree_templatize_unpublish"
+      ],
+      "exception": null
+    },
+    "documents.unpublish": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.unpublish/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1717"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/stream_import_tree_templatize_unpublish"
+      ],
+      "exception": null
+    },
+    "documents.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L1434"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/compare_and_swap",
+        "TestIntegration/write/facade_edit_modes_and_race",
+        "TestIntegration/write/unknown_write_result/append",
+        "TestIntegration/write/unknown_write_result/patch",
+        "TestIntegration/write/unknown_write_result/prepend",
+        "TestIntegration/write/unknown_write_result/replace"
+      ],
+      "exception": null
+    },
+    "documents.users": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.users/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L818"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/documents.users"
+      ],
+      "exception": null
+    },
+    "documents.viewed": {
+      "sources": [
+        "spec/outline.json#/paths/~1documents.viewed/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L592"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/documents.viewed"
+      ],
+      "exception": null
+    },
+    "events.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1events.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/events/events.ts#L17"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/events.list"
+      ],
+      "exception": null
+    },
+    "fileOperations.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1fileOperations.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/fileOperations/fileOperations.ts#L126"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/collection_export_markdown_zip"
+      ],
+      "exception": null
+    },
+    "fileOperations.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1fileOperations.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/fileOperations/fileOperations.ts#L18"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/collection_export_markdown_zip"
+      ],
+      "exception": null
+    },
+    "fileOperations.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1fileOperations.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/fileOperations/fileOperations.ts#L39"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/collection_export_markdown_zip",
+        "TestIntegration/write/fileOperations.list"
+      ],
+      "exception": null
+    },
+    "fileOperations.redirect": {
+      "sources": [
+        "spec/outline.json#/paths/~1fileOperations.redirect/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/fileOperations/fileOperations.ts#L116"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/collection_export_markdown_zip"
+      ],
+      "exception": null
+    },
+    "groupMemberships.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1groupMemberships.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groupMemberships/groupMemberships.ts#L19"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/groupMemberships.list"
+      ],
+      "exception": null
+    },
+    "groups.add_user": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.add_user/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L468"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/group_access_for_member"
+      ],
+      "exception": null
+    },
+    "groups.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L232"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/group_lifecycle"
+      ],
+      "exception": null
+    },
+    "groups.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L323"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/group_lifecycle"
+      ],
+      "exception": null
+    },
+    "groups.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L194"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/group_lifecycle"
+      ],
+      "exception": null
+    },
+    "groups.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L47"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/groups.list"
+      ],
+      "exception": null
+    },
+    "groups.memberships": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.memberships/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L399"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/group_access_for_member"
+      ],
+      "exception": null
+    },
+    "groups.remove_user": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.remove_user/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L540"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/group_access_for_member"
+      ],
+      "exception": null
+    },
+    "groups.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L265"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/group_lifecycle"
+      ],
+      "exception": null
+    },
+    "groups.update_user": {
+      "sources": [
+        "spec/outline.json#/paths/~1groups.update_user/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/groups/groups.ts#L597"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/group_access_for_member"
+      ],
+      "exception": null
+    },
+    "notifications.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1notifications.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/notifications/notifications.ts#L101"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/notifications.list"
+      ],
+      "exception": null
+    },
+    "notifications.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1notifications.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/notifications/notifications.ts#L201"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/recipient_notification_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_MEMBER_TOKEN: isolated recipient with no pre-existing notifications; only newly owned fixture notifications are changed"
+    },
+    "notifications.update_all": {
+      "sources": [
+        "spec/outline.json#/paths/~1notifications.update_all/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/notifications/notifications.ts#L231"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "global",
+      "scenarios": [
+        "TestIntegration/write/recipient_notification_lifecycle"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_MEMBER_TOKEN: isolated recipient with no pre-existing notifications; only newly owned fixture notifications are changed"
+    },
+    "oauthAuthentications.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthAuthentications.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthAuthentications/oauthAuthentications.ts#L61"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "oauthAuthentications.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthAuthentications.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthAuthentications/oauthAuthentications.ts#L19"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "oauthClients.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthClients.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthClients/oauthClients.ts#L120"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "oauthClients.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthClients.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthClients/oauthClients.ts#L203"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "oauthClients.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthClients.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthClients/oauthClients.ts#L79"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "oauthClients.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthClients.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthClients/oauthClients.ts#L41"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "oauthClients.rotate_secret": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthClients.rotate_secret/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthClients/oauthClients.ts#L173"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "oauthClients.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1oauthClients.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/oauthClients/oauthClients.ts#L145"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "pins.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1pins.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/pins/pins.ts#L22"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/pin_lifecycle"
+      ],
+      "exception": null
+    },
+    "pins.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1pins.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/pins/pins.ts#L194"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/pin_lifecycle"
+      ],
+      "exception": null
+    },
+    "pins.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1pins.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/pins/pins.ts#L64"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/pin_lifecycle"
+      ],
+      "exception": null
+    },
+    "pins.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1pins.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/pins/pins.ts#L100"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/pin_lifecycle",
+        "TestIntegration/write/pins.list"
+      ],
+      "exception": null
+    },
+    "pins.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1pins.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/pins/pins.ts#L159"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/pin_lifecycle"
+      ],
+      "exception": null
+    },
+    "reactions.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1reactions.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/reactions/reactions.ts#L14"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/comment_lifecycle"
+      ],
+      "exception": null
+    },
+    "relationships.info": {
+      "sources": [
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/relationships/relationships.ts#L18"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/backlink_create_list_and_lookup"
+      ],
+      "exception": null
+    },
+    "relationships.list": {
+      "sources": [
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/relationships/relationships.ts#L56"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/backlink_create_list_and_lookup",
+        "TestIntegration/write/relationships.list"
+      ],
+      "exception": null
+    },
+    "revisions.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1revisions.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/revisions/revisions.ts#L99"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/saved_revision_lifecycle"
+      ],
+      "exception": null
+    },
+    "revisions.export": {
+      "sources": [
+        "spec/outline.json#/paths/~1revisions.export/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/revisions/revisions.ts#L133"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/saved_revision_lifecycle"
+      ],
+      "exception": null
+    },
+    "revisions.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1revisions.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/revisions/revisions.ts#L29"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/current_revision",
+        "TestIntegration/write/saved_revision_lifecycle"
+      ],
+      "exception": null
+    },
+    "revisions.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1revisions.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/revisions/revisions.ts#L278"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/read/document/revisions",
+        "TestIntegration/write/revisions.list",
+        "TestIntegration/write/saved_revision_lifecycle"
+      ],
+      "exception": null
+    },
+    "revisions.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1revisions.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/revisions/revisions.ts#L70"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/saved_revision_lifecycle"
+      ],
+      "exception": null
+    },
+    "shares.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1shares.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/shares/shares.ts#L258"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/share_lifecycle"
+      ],
+      "exception": null
+    },
+    "shares.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1shares.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/shares/shares.ts#L51"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/share_lifecycle"
+      ],
+      "exception": null
+    },
+    "shares.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1shares.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/shares/shares.ts#L158"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/share_lifecycle"
+      ],
+      "exception": null
+    },
+    "shares.revoke": {
+      "sources": [
+        "spec/outline.json#/paths/~1shares.revoke/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/shares/shares.ts#L405"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/share_lifecycle"
+      ],
+      "exception": null
+    },
+    "shares.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1shares.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/shares/shares.ts#L348"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/share_lifecycle"
+      ],
+      "exception": null
+    },
+    "stars.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1stars.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/stars/stars.ts#L23"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/star_lifecycle"
+      ],
+      "exception": null
+    },
+    "stars.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1stars.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/stars/stars.ts#L147"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/star_lifecycle"
+      ],
+      "exception": null
+    },
+    "stars.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1stars.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/stars/stars.ts#L65"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/star_lifecycle",
+        "TestIntegration/write/stars.list"
+      ],
+      "exception": null
+    },
+    "stars.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1stars.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/stars/stars.ts#L122"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/star_lifecycle"
+      ],
+      "exception": null
+    },
+    "subscriptions.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1subscriptions.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/subscriptions/subscriptions.ts#L118"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/subscription_lifecycle"
+      ],
+      "exception": null
+    },
+    "subscriptions.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1subscriptions.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/subscriptions/subscriptions.ts#L157",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/subscriptions/subscriptions.ts#L235"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/subscription_lifecycle"
+      ],
+      "exception": null
+    },
+    "subscriptions.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1subscriptions.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/subscriptions/subscriptions.ts#L71"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/subscription_lifecycle"
+      ],
+      "exception": null
+    },
+    "subscriptions.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1subscriptions.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/subscriptions/subscriptions.ts#L24"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/subscription_lifecycle"
+      ],
+      "exception": null
+    },
+    "templates.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1templates.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/templates/templates.ts#L21"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/template_lifecycle"
+      ],
+      "exception": null
+    },
+    "templates.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1templates.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/templates/templates.ts#L194"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/template_lifecycle"
+      ],
+      "exception": null
+    },
+    "templates.duplicate": {
+      "sources": [
+        "spec/outline.json#/paths/~1templates.duplicate/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/templates/templates.ts#L246"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/template_lifecycle"
+      ],
+      "exception": null
+    },
+    "templates.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1templates.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/templates/templates.ts#L173"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/stream_import_tree_templatize_unpublish",
+        "TestIntegration/write/template_lifecycle"
+      ],
+      "exception": null
+    },
+    "templates.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1templates.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/templates/templates.ts#L77"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/template_lifecycle",
+        "TestIntegration/write/templates.list"
+      ],
+      "exception": null
+    },
+    "templates.restore": {
+      "sources": [
+        "spec/outline.json#/paths/~1templates.restore/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/templates/templates.ts#L219"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/template_lifecycle"
+      ],
+      "exception": null
+    },
+    "templates.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1templates.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/templates/templates.ts#L302"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/template_lifecycle"
+      ],
+      "exception": null
+    },
+    "userMemberships.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1userMemberships.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/userMemberships/userMemberships.ts#L19"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/userMemberships.list"
+      ],
+      "exception": null
+    },
+    "userMemberships.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1userMemberships.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/userMemberships/userMemberships.ts#L87"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/own_membership_settings"
+      ],
+      "exception": null,
+      "requires": "OUTLINE_TEST_MEMBER_TOKEN: different externally provisioned disposable identity in the same workspace"
+    },
+    "users.activate": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.activate/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L463"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/member_profile_role_and_suspension"
+      ],
+      "exception": null
+    },
+    "users.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L605"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/remove_fixture_member"
+      ],
+      "exception": null
+    },
+    "users.info": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.info/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L153"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/create_local_fixture_member",
+        "TestIntegration/write/workspace_configuration"
+      ],
+      "exception": null
+    },
+    "users.invite": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.invite/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L500"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/create_local_fixture_member"
+      ],
+      "exception": null
+    },
+    "users.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L40"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/users.list"
+      ],
+      "exception": null
+    },
+    "users.notificationsSubscribe": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.notificationsSubscribe/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L646"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "users.notificationsUnsubscribe": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.notificationsUnsubscribe/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L670"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "users.resendInvite": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.resendInvite/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L531"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [],
+      "exception": {
+        "category": "scope_deferred",
+        "reason": "Mail/OAuth integration tests are excluded from current v1 by owner decision; no live claim is made.",
+        "source": "README.md#integration-exceptions"
+      }
+    },
+    "users.suspend": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.suspend/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L426"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/member_profile_role_and_suspension"
+      ],
+      "exception": null
+    },
+    "users.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L268"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/member_profile_role_and_suspension"
+      ],
+      "exception": null
+    },
+    "users.update_role": {
+      "sources": [
+        "spec/outline.json#/paths/~1users.update_role/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/users/users.ts#L369"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/member_profile_role_and_suspension"
+      ],
+      "exception": null
+    },
+    "views.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1views.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/views/views.ts#L18"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/views.list"
+      ],
+      "exception": null
+    },
+    "webhookSubscriptions.create": {
+      "sources": [
+        "spec/outline.json#/paths/~1webhookSubscriptions.create/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/plugins/webhooks/server/api/webhookSubscriptions.ts#L79"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/webhook_configuration_without_delivery"
+      ],
+      "exception": null
+    },
+    "webhookSubscriptions.delete": {
+      "sources": [
+        "spec/outline.json#/paths/~1webhookSubscriptions.delete/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/plugins/webhooks/server/api/webhookSubscriptions.ts#L109"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/webhook_configuration_without_delivery"
+      ],
+      "exception": null
+    },
+    "webhookSubscriptions.list": {
+      "sources": [
+        "spec/outline.json#/paths/~1webhookSubscriptions.list/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/plugins/webhooks/server/api/webhookSubscriptions.ts#L21"
+      ],
+      "auth": "api_or_app; authorized resource access",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "read",
+      "scenarios": [
+        "TestIntegration/write/webhookSubscriptions.list",
+        "TestIntegration/write/webhook_configuration_without_delivery"
+      ],
+      "exception": null
+    },
+    "webhookSubscriptions.update": {
+      "sources": [
+        "spec/outline.json#/paths/~1webhookSubscriptions.update/post",
+        "https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/plugins/webhooks/server/api/webhookSubscriptions.ts#L140"
+      ],
+      "auth": "api_or_app; authorized resource access; administrative or resource-owner privileges as enforced by pinned handler",
+      "edition": "public Outline v1.13.0 distribution; deployment configuration and permissions still apply",
+      "effect": "write",
+      "scenarios": [
+        "TestIntegration/write/webhook_configuration_without_delivery"
+      ],
+      "exception": null
+    }
+  }
+}

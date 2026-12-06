@@ -35,3 +35,62 @@ A generated request/response pair describes the normal JSON representation used 
 A successful JSON method exposes both its typed envelope and `Response.RawJSON`, including unknown or edition-specific response fields. `Client.Call` decodes directly into a caller-owned type without retaining an extra copy. `subscriptions.info` returns 204 with an empty body when the subscription is absent.
 
 The source of these corrections is the server's [API handler tree](https://github.com/outline/outline/tree/v1.13.0/server/routes/api) and [presenters](https://github.com/outline/outline/tree/v1.13.0/server/presenters). They live in `tools/generate.py` so updating the spec and re-running generation preserves them. Test coverage of generated method dispatch, response examples and live tests measure different properties. Passing the method inventory test verifies the method/path/encoding map. A live check must also exercise suitable permissions, configuration and data.
+
+## v1 public Go contract and live manifest
+
+Both `github.com/AlekseyLobanov/go-outline-api` and its `/raw` import path are
+public v1 contracts. Generated request/response fields, optional and nullable
+states, method signatures and error behavior are included. A correction to an
+upstream wire definition does not permit silently breaking a public Go signature
+in a v1 patch release; incompatible pre-v1 corrections belong in the changelog.
+
+[`capabilities.json`](capabilities.json) is a test-only inventory of exactly the
+155 names returned by `raw.Operations()`. Each entry records its pinned source,
+authorization and configuration requirements, effect, concrete integration
+subtests, and any explicit exception. It is not a generated runtime feature
+flag table, and it does not claim that a method works merely because it exists.
+The autonomous `TestCapabilityManifest` catches inventory drift. Public Go API
+availability, deployment capability, wire dispatch, statement coverage and live
+semantic verification are separate properties.
+
+The supported current release profile is **persistent-dev-local** against
+Outline **v1.13.0**, with explicit owner-approved exceptions:
+
+- Clean local/S3 signed POST/S3 signed PUT jobs are deferred because the Docker
+  host is unavailable. Historical runs are not evidence for the current SHA.
+- `users.notificationsSubscribe`, `users.notificationsUnsubscribe`,
+  `users.resendInvite`, all `oauthClients.*` and `oauthAuthentications.*`:
+  mail/OAuth integration tests are outside the current v1 scope, without
+  classifying these RPCs as unavailable. No OAuth integration scenario is
+  created, including configuration-only client lifecycles.
+- `documents.empty_trash`, `collections.export_all`, `auth.delete` require the
+  separate disposable profile and are excluded from the current shared
+  persistent-workspace release gate. In particular `auth.delete` revokes all
+  sessions/API tokens for its identity; it must never target the runner.
+- The five `dataAttributes.*` operations and `documents.answerQuestion` have no
+  corresponding route in the inspected [public tagged API registry][registry]
+  or `server/routes/api` and `plugins` source trees. The local deployment also
+  returned the unknown-route control response. Private plugins/editions can
+  register additional routes, so this is not a claim about every Outline
+  installation. The public raw methods retain their pinned spec contracts.
+
+`documents.insights` is present in the public tagged distribution: the
+[handler][insights] checks document access and `insightsEnabled`. A 403 for an
+absent document is not an edition test. The live scenario enables insights on
+its own document and reads the resulting typed array; aggregation need not
+have produced rows for a fresh document.
+
+[registry]: https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/index.ts#L87
+[insights]: https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L779
+
+The optional `scripts/readiness.py` adapter consumes one `go test -json -count=1`
+root-package run and this manifest. It requires the exact tested SDK SHA, server
+version/image identifier and storage profile; records spec/manifest/generator
+digests; and never copies test Output into the report. An RPC is positive only
+when one of its declared scenarios actually ran and passed; any declared
+scenario failure dominates success. Skipped and unselected scenarios are
+reported distinctly. `--require-complete` additionally requires every mandatory
+scenario, all mandatory operations and the root integration/package result to
+pass. The adapter does not provide missing credentials, run tests, or turn a
+missing event into success. Its partial/skip/failure fixtures run with
+`python3 -m unittest discover -s scripts -p 'test_*.py'`.

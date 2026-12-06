@@ -1,17 +1,64 @@
 name: SDK checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      integration:
+        description: Run against the configured private test Outline
+        type: boolean
+        default: false
+      write:
+        description: Allow creating and cleaning up owned test fixtures
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go: ['1.24.x', stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - run: ./scripts/check.sh
+  integration:
+    # Only a deliberate, trusted manual run receives test credentials.
+    if: github.event_name == 'workflow_dispatch' && inputs.integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: ./scripts/check.sh
-      - name: Verify generated API
+      - name: Run integration scenarios
+        shell: bash
+        env:
+          INTEGRATION_TESTS: '1'
+          INTEGRATION_TESTS_WRITE: ${{ inputs.write && '1' || '0' }}
+          INTEGRATION_TESTS_DISPOSABLE: '0'
+          OUTLINE_URL: ${{ vars.OUTLINE_URL }}
+          OUTLINE_TOKEN: ${{ secrets.OUTLINE_TOKEN }}
+          OUTLINE_DOCUMENT_ID: ${{ vars.OUTLINE_DOCUMENT_ID }}
+          OUTLINE_TEST_WORKSPACE_ID: ${{ vars.OUTLINE_TEST_WORKSPACE_ID }}
+          OUTLINE_TEST_COLLECTION_ID: ${{ vars.OUTLINE_TEST_COLLECTION_ID }}
+          OUTLINE_TEST_MEMBER_TOKEN: ${{ secrets.OUTLINE_TEST_MEMBER_TOKEN }}
+          OUTLINE_TEST_APP_COOKIE: ${{ secrets.OUTLINE_TEST_APP_COOKIE }}
+          OUTLINE_TEST_APP_CSRF: ${{ secrets.OUTLINE_TEST_APP_CSRF }}
+          OUTLINE_TEST_APP_TOKEN: ${{ secrets.OUTLINE_TEST_APP_TOKEN }}
+          OUTLINE_TEST_STORAGE_ORIGIN: ${{ vars.OUTLINE_TEST_STORAGE_ORIGIN }}
         run: |
-          python3 tools/generate.py
-          git diff --exit-code -- raw spec
+          go test -mod=readonly -count=1 -race -json -timeout=8m \
+            -run '^TestIntegration$' ./... | tee integration-events.json
+      - name: Save actual Go test events
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-events
+          path: integration-events.json
+          if-no-files-found: error
