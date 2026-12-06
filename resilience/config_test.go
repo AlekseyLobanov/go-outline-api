@@ -3,6 +3,7 @@ package resilience
 import (
 	"context"
 	"errors"
+	"io"
 	"math"
 	"net/http"
 	"net/http/cookiejar"
@@ -147,5 +148,51 @@ func TestAdmissionError(t *testing.T) {
 	e := &AdmissionError{Operation: "auth.info", Reason: ErrCooldown}
 	if !errors.Is(e, ErrCooldown) || e.Error() == "" {
 		t.Fatal(e)
+	}
+}
+
+// Catch accidental default-on policies, including cooldown/CB after errors,
+// and an incorrect default in-flight capacity when explicitly enabled.
+func TestDefaultConfig(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.MaxWait = 0
+	c, _ := controller(t, cfg)
+	w := wrap(t, c, doerFunc(func(*http.Request) (*http.Response, error) {
+		r := response(429)
+		r.Header.Set("Retry-After", "3600")
+		return r, nil
+	}))
+	var bodies []io.ReadCloser
+	for range 40 {
+		r, err := w.Do(request(t, t.Context()))
+		if err != nil {
+			t.Fatal("default config restricts calls", err)
+		}
+		bodies = append(bodies, r.Body)
+	}
+	for _, b := range bodies {
+		b.Close()
+	}
+	cfg = DefaultConfig()
+	cfg.InFlight.Enabled = true
+	cfg.MaxWait = 0
+	c, _ = controller(t, cfg)
+	w = wrap(t, c, doerFunc(func(*http.Request) (*http.Response, error) { return response(200), nil }))
+	bodies = nil
+	for range 8 {
+		r, err := w.Do(request(t, t.Context()))
+		if err != nil {
+			t.Fatal("default in-flight below eight", err)
+		}
+		bodies = append(bodies, r.Body)
+	}
+	if r, err := w.Do(request(t, t.Context())); !errors.Is(err, ErrAdmissionTimeout) {
+		if r != nil {
+			r.Body.Close()
+		}
+		t.Fatal("default in-flight exceeds eight", err)
+	}
+	for _, b := range bodies {
+		b.Close()
 	}
 }
