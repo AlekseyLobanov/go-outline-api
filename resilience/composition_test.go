@@ -273,3 +273,24 @@ func TestStorageAlwaysUsesStorageGroup(t *testing.T) {
 		}
 	}
 }
+
+func TestDecodeFailureDoesNotCountAsBreakerFailure(t *testing.T) {
+	cfg := breakerConfig()
+	cfg.Breaker.FailureThreshold = 1
+	c, _ := controller(t, cfg)
+	w := wrap(t, c, doerFunc(func(*http.Request) (*http.Response, error) { return response(200), nil }))
+	client, err := raw.New("https://example.test", raw.WithHTTPClient(w))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out any
+	if err := client.Call(t.Context(), "auth.info", nil, &out); err == nil {
+		t.Fatal("invalid JSON was accepted")
+	}
+	// Availability was established at headers; decode must not open the breaker.
+	r, err := client.Do(t.Context(), "auth.info", nil, "", "")
+	if err != nil {
+		t.Fatal("decode failure opened circuit", err)
+	}
+	r.Body.Close()
+}

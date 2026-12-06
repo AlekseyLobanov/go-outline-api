@@ -156,9 +156,10 @@ func TestAdmissionError(t *testing.T) {
 func TestDefaultConfig(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.MaxWait = 0
+	status := 429
 	c, _ := controller(t, cfg)
 	w := wrap(t, c, doerFunc(func(*http.Request) (*http.Response, error) {
-		r := response(429)
+		r := response(status)
 		r.Header.Set("Retry-After", "3600")
 		return r, nil
 	}))
@@ -167,6 +168,14 @@ func TestDefaultConfig(t *testing.T) {
 		r, err := w.Do(request(t, t.Context()))
 		if err != nil {
 			t.Fatal("default config restricts calls", err)
+		}
+		bodies = append(bodies, r.Body)
+	}
+	status = 503
+	for range 40 {
+		r, err := w.Do(request(t, t.Context()))
+		if err != nil {
+			t.Fatal("default breaker restricts calls", err)
 		}
 		bodies = append(bodies, r.Body)
 	}
