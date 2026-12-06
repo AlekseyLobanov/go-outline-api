@@ -571,3 +571,104 @@ func TestTransportFailureClosesReturnedBody(t *testing.T) {
 		t.Fatalf("transport error: %v; closed=%v", err, body.closed)
 	}
 }
+
+// The observer records headers, even if a successful response later fails JSON
+// decoding. Treating its success as application success would lose this error.
+func TestObserverDoesNotHideDecodeFailure(t *testing.T) {
+	body := &closeProbe{Reader: strings.NewReader(`{"data":`)}
+	var events []RequestEvent
+	calls := 0
+	c := newClient(t, WithObserver(func(_ context.Context, e RequestEvent) {
+		events = append(events, e)
+	}), WithHTTPClient(roundTrip(func(*http.Request) (*http.Response, error) {
+		calls++
+		return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
+	})))
+	result, err := c.DocumentsInfo(t.Context(), DocumentsInfoRequest{})
+	if err == nil || result != nil || calls != 1 || !body.closed {
+		t.Fatalf("decode result=%v error=%v calls=%d closed=%v", result, err, calls, body.closed)
+	}
+	if len(events) != 1 || events[0].Outcome != "success" || events[0].StatusCode != http.StatusOK {
+		t.Fatalf("headers event: %+v", events)
+	}
+}
+
+func TestRetryAfterDateAndInvalidValues(t *testing.T) {
+	for _, value := range []string{time.Now().Add(time.Hour).UTC().Format(http.TimeFormat), "Sat, 01 Jan 2000 00:00:00 GMT", "-1", "invalid"} {
+		t.Run(value, func(t *testing.T) {
+			body := &closeProbe{Reader: strings.NewReader(`<html>proxy internals must not be copied</html>`)}
+			resp := &http.Response{StatusCode: http.StatusTooManyRequests, Header: make(http.Header), Body: body}
+			resp.Header.Set("Retry-After", value)
+			err := DecodeError("documents.info", resp)
+			var apiErr *APIError
+			if !errors.As(err, &apiErr) || !errors.Is(err, ErrRateLimited) || !body.closed || strings.Contains(err.Error(), "proxy internals") {
+				t.Fatalf("error=%v closed=%v", err, body.closed)
+			}
+			if value == "-1" || value == "invalid" || strings.Contains(value, "2000") {
+				if apiErr.RetryAfter != 0 {
+					t.Fatalf("invalid/past retry delay %v", apiErr.RetryAfter)
+				}
+			} else if apiErr.RetryAfter < 59*time.Minute || apiErr.RetryAfter > time.Hour {
+				t.Fatalf("HTTP date retry delay %v", apiErr.RetryAfter)
+			}
+		})
+	}
+}
+
+func TestIncompleteTransportResponse(t *testing.T) {
+	c := newClient(t, WithHTTPClient(roundTrip(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK}, nil
+	})))
+	if _, err := c.DocumentsInfo(t.Context(), DocumentsInfoRequest{}); err == nil {
+		t.Fatal("transport response with no body accepted")
+	}
+}
+
+func TestNullablePartialUpdateStates(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		color nullable.Nullable[string]
+		want  string
+	}{
+		{"omitted", nil, ""},
+		{"null", nullable.NewNullNullable[string](), "null"},
+		{"value", nullable.NewNullableWithValue("#abcdef"), `"#abcdef"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := newClient(t, WithHTTPClient(roundTrip(func(req *http.Request) (*http.Response, error) {
+				var fields map[string]json.RawMessage
+				if err := json.NewDecoder(req.Body).Decode(&fields); err != nil {
+					t.Fatal(err)
+				}
+				if string(fields["color"]) != tc.want {
+					t.Fatalf("color=%s want=%s", fields["color"], tc.want)
+				}
+				return response(http.StatusOK, `{"data":{"id":"d"}}`), nil
+			})))
+			if _, err := c.DocumentsUpdate(t.Context(), DocumentsUpdateRequest{Id: "d", Color: tc.color}); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+	for _, tc := range []struct {
+		name nullable.Nullable[string]
+		want string
+	}{
+		{nullable.NewNullNullable[string](), "null"},
+		{nullable.NewNullableWithValue("snapshot"), `"snapshot"`},
+	} {
+		c := newClient(t, WithHTTPClient(roundTrip(func(req *http.Request) (*http.Response, error) {
+			var fields map[string]json.RawMessage
+			if err := json.NewDecoder(req.Body).Decode(&fields); err != nil {
+				t.Fatal(err)
+			}
+			if string(fields["name"]) != tc.want {
+				t.Fatalf("required nullable name=%s want=%s", fields["name"], tc.want)
+			}
+			return response(http.StatusOK, `{"data":{"id":"r"}}`), nil
+		})))
+		if _, err := c.RevisionsUpdate(t.Context(), RevisionsUpdateRequest{Id: "r", Name: tc.name}); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

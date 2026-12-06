@@ -150,3 +150,95 @@ func TestCommittedWriteWithLostResponse(t *testing.T) {
 		})
 	}
 }
+
+// A write can receive malformed or incomplete JSON after HTTP headers. None
+// of the four edit methods may issue another write in response.
+func TestWriteDecodeFailureDoesNotRetry(t *testing.T) {
+	for _, payload := range []string{`{"data":`, `not JSON`, `{"data":{"id":"d","revision":1}}`} {
+		for _, mode := range []string{"replace", "append", "prepend", "patch"} {
+			t.Run(mode+"/"+payload, func(t *testing.T) {
+				var writes atomic.Int32
+				c := rpcServer(t, func(w http.ResponseWriter, r *http.Request) {
+					writes.Add(1)
+					fmt.Fprint(w, payload)
+				})
+				var err error
+				switch mode {
+				case "replace":
+					_, err = c.Documents.ReplaceMarkdown(t.Context(), "d", "committed", outline.IfRevision(0))
+				case "append":
+					_, err = c.Documents.AppendMarkdown(t.Context(), "d", "committed", outline.IfRevision(0))
+				case "prepend":
+					_, err = c.Documents.PrependMarkdown(t.Context(), "d", "committed", outline.IfRevision(0))
+				case "patch":
+					_, err = c.Documents.PatchMarkdown(t.Context(), "d", "initial", "committed", outline.IfRevision(0))
+				}
+				if err == nil || writes.Load() != 1 {
+					t.Fatalf("invalid response: %v, writes %d", err, writes.Load())
+				}
+			})
+		}
+	}
+}
+
+func TestMarkdownWirePreservesCRLFAndEmptyPatchReplacement(t *testing.T) {
+	const markdown = "  Заголовок\r\n\r\n```go\r\nx := 1\r\n```\r\n  "
+	c := rpcServer(t, func(w http.ResponseWriter, r *http.Request) {
+		body := readRequest(t, r)
+		if body["editMode"] == "patch" {
+			if text, ok := body["text"]; !ok || text != "" || body["findText"] != "old" {
+				t.Errorf("empty replacement lost: %#v", body)
+			}
+		} else if body["text"] != markdown {
+			t.Errorf("Markdown changed: %#v", body["text"])
+		}
+		fmt.Fprint(w, `{"data":{"id":"d","text":"stored","revision":1}}`)
+	})
+	if _, err := c.Documents.ReplaceMarkdown(t.Context(), "d", markdown, outline.IfRevision(0)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Documents.PatchMarkdown(t.Context(), "d", "old", "", outline.IfRevision(0)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPaginationUsesServerLimitAndOverflowStops(t *testing.T) {
+	for _, overflow := range []bool{false, true} {
+		t.Run(fmt.Sprint(overflow), func(t *testing.T) {
+			calls, items, errs := 0, 0, 0
+			c := rpcServer(t, func(w http.ResponseWriter, r *http.Request) {
+				body := readRequest(t, r)
+				calls++
+				if overflow {
+					// A total is necessary to continue a short page; total=maxInt
+					// permits the first advance, then the second advance overflows.
+					limit := int(^uint(0)>>1)/2 + 1
+					fmt.Fprintf(w, `{"data":[{}],"pagination":{"offset":%d,"limit":%d,"total":%d}}`, (calls-1)*limit, limit, int(^uint(0)>>1))
+					return
+				}
+				if calls == 1 {
+					fmt.Fprint(w, `{"data":[{},{}],"pagination":{"offset":0,"limit":2}}`)
+					return
+				}
+				if body["offset"] != float64(2) || body["limit"] != float64(10) {
+					t.Errorf("server limit did not drive offset: %#v", body)
+				}
+				fmt.Fprint(w, `{"data":[],"pagination":{"offset":2,"limit":2}}`)
+			})
+			for _, err := range c.Documents.Search(t.Context(), outline.SearchOptions{PageSize: 10}) {
+				if err != nil {
+					errs++
+				} else {
+					items++
+				}
+			}
+			wantErrors := 0
+			if overflow {
+				wantErrors = 1
+			}
+			if calls != 2 || items != 2 || errs != wantErrors {
+				t.Fatalf("calls=%d items=%d errs=%d", calls, items, errs)
+			}
+		})
+	}
+}
