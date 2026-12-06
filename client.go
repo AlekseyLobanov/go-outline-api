@@ -14,7 +14,7 @@ import (
 // context cancellation and leave API redirects to the caller.
 type HTTPDoer = raw.HTTPDoer
 
-// RequestEvent describes one Outline RPC attempt.
+// RequestEvent describes one logical call of the installed API HTTPDoer.
 type RequestEvent = raw.RequestEvent
 
 // APIError is a structured Outline error and can be extracted with errors.As.
@@ -49,7 +49,7 @@ func WithHTTPClient(doer HTTPDoer) Option {
 	return func(o *options) { o.rpc = append(o.rpc, raw.WithHTTPClient(doer)) }
 }
 
-// WithObserver registers a synchronous callback for Outline RPC attempts.
+// WithObserver registers a synchronous callback for logical API HTTPDoer calls.
 // The observer must be safe to call concurrently.
 func WithObserver(observer func(context.Context, RequestEvent)) Option {
 	return func(o *options) { o.rpc = append(o.rpc, raw.WithObserver(observer)) }

@@ -152,7 +152,7 @@ Use errors.Is with ErrConflict, ErrNotFound, ErrUnauthorized, ErrForbidden and E
 - Server target: [Outline v1.13.0](https://github.com/outline/outline/releases/tag/v1.13.0).
 - Source schema: [outline/openapi at 3ab4805](https://github.com/outline/openapi/blob/3ab480524d24d84d804b2c2d7a7241d84a01cab4/spec3.json), preserved verbatim under spec/ with its BSD-3-Clause license. The tagged server also exposes relationships.info and relationships.list.
 - Some RPCs require a particular permission, feature or Outline edition. The operation list describes client coverage. The server enforces availability.
-- Go 1.24 or newer. Two direct runtime dependencies provide OpenAPI union support and explicit nullable fields. The generator is a development tool and is pinned independently.
+- Go 1.24 or newer. Three pinned runtime dependencies provide OpenAPI union support, explicit nullable fields and UUID generation. The generator is a development tool and is pinned independently.
 - `./scripts/check.sh` runs formatting, vet, race tests and coverage. The report shows both total and handwritten statement coverage by package. Both full and handwritten coverage must be at least 70% in every package, including the examples. Operation-inventory tests exercise the generated method set.
 - The pinned generator's build requires Go 1.24.3 or newer. This does not raise the SDK's Go 1.24.0 runtime minimum: build that same pinned generator with the current toolchain and set `OAPI_CODEGEN` to its binary when running the minimum-toolchain gate.
 - `python3 tools/generate.py --check` verifies generated files. `python3 tools/generate.py` regenerates them. The script checks the upstream schema digest before applying version-specific corrections. Commit the resulting Go files so SDK consumers do not need Python or a generator.
@@ -312,3 +312,90 @@ For breaker-only control, start with a fresh `DefaultConfig` and set only
 `cfg.Breaker.Enabled = true`. In-flight, global rate, per-RPC rates, cooldown and
 breaker each enable independently; `Config{}` passes calls through without limits.
 See [the runnable local demonstration](examples/resilience/main.go).
+
+| Setting | DefaultConfig value (policies disabled) |
+|---|---|
+| `InFlight.Max` | 8 |
+| `Rate.PerSecond`, `Rate.Burst` | 5, 2 (bucket starts full) |
+| `PerOperationRates` | Fresh empty map, independent `Enabled` for each RPC |
+| `MaxPending`, `MaxWait` | 32 waiters, 5 seconds total admission budget |
+| `Cooldown.Fallback` | 1 second |
+| `Breaker.FailureThreshold`, `Breaker.ResetAfter` | 5 failures, 30 seconds between failures |
+| `Breaker.OpenFor` | 30 seconds |
+| `Breaker.MaxProbes`, `Breaker.SuccessThreshold` | 1 concurrent probe, 1 non-failing probe response |
+| `Breaker.FailureStatuses` | Fresh slice: 500, 502, 503, 504 |
+| `Breaker.CountTransportErrors` | true; caller cancellation is always neutral |
+| `Observer` | nil; no automatic logging or metrics |
+
+Exported `Default*` constants are initial values, not hard limits. Change config
+fields before `New`; it copies maps/slices and does not support hot reconfiguration.
+Enabled limits must be positive, rates finite, wait budgets nonnegative. Values
+of disabled policies are ignored. `MaxPending=0` forbids queueing; `MaxWait=0`
+refuses unavailable admission immediately. Neither prevents an immediate free call.
+No SDK execution timeout is added: configure the user HTTP client or context.
+
+Admission checks context, then breaker, then availability and wait budget, and
+finally queue capacity. A cooldown beyond the budget yields `ErrCooldown` even
+with a full queue; another impossible wait yields `ErrAdmissionTimeout`. A call
+that can wait but has no queue space yields `ErrQueueFull`. Open or exhausted
+half-open breaker permits yield `ErrCircuitOpen`. Inspect `*AdmissionError` with
+`errors.As`; its `Reason` unwraps for `errors.Is`, including context errors.
+`NextAllowedAt` is provided when timing is known. A layer refusing a request
+before delegation closes its request body once without reading it.
+
+Global and per-RPC token buckets reserve tokens together with slots immediately
+before delegation. Waiting for rate/cooldown holds neither an in-flight nor probe
+slot; cancellation before delegation refunds tokens. Queue order is not strictly
+FIFO. A rate of `10.0/3600` replenishes ten tokens per hour on average: Burst=2
+allows two calls immediately plus nine in the next 54 minutes. It does **not**
+enforce at most ten calls in any sliding hour. Strict hourly quotas require a
+separate algorithm; other processes are not coordinated by this controller.
+
+Cooldown applies after HTTP 429 to subsequent calls of that RPC. It parses
+Retry-After seconds or HTTP dates without consuming the body, uses Fallback for
+missing/invalid headers, never shortens an existing cooldown, and does not truncate
+it to MaxWait. Expired records for all RPC names are removed lazily on subsequent
+controller activity; no background goroutine or ticker is started.
+
+The breaker counts consecutive failing final Do results in completion order;
+a non-failing HTTP response resets the series, and a gap greater than ResetAfter
+starts a new series at one. FailureStatuses fully replaces defaults: adding 429
+or 401 makes that code a failure; an empty/nil slice counts no HTTP codes. With
+CountTransportErrors=false, transport errors, nil responses and missing bodies
+are neutral in Closed and HalfOpen. Caller cancellation is always neutral.
+Neutral probes release their permits and retain accumulated successes.
+
+After OpenFor, the next admitted call enters HalfOpen. At most MaxProbes run
+concurrently. SuccessThreshold non-failing HTTP responses close the breaker;
+a failing probe reopens it. A 401/429 outside FailureStatuses can therefore count
+as availability recovery, while still being an application error. Probe permits
+end when Do returns, independently of response Body. Old-generation results
+cannot change the new breaker state. Body read and JSON decode errors do not
+enter breaker statistics.
+
+In-flight ownership lasts until response EOF, Close or terminal read error.
+Raw/stream callers must close response bodies, including non-2xx bodies; JSON
+methods do so internally. Delegate failures, incomplete responses and panics
+release acquired permits; panics propagate. A stream held open still occupies
+an in-flight slot even after its breaker probe has completed.
+
+One admission calls the delegate exactly once. User-owned retry, hedging and
+redirect loops may make multiple physical requests with the same IDs; controllers
+cannot observe those attempts or promise physical RPS. The SDK has no retries,
+backoff, body replay, attempt-ID or safe-to-retry classifier.
+
+Sharing a controller between clients explicitly shares limits, cooldown and CB,
+while their sessions stay separate. Use separate controllers for different servers,
+auth quotas and API versus storage. `WrapStorage` always groups under `storage`,
+even with raw metadata; it never derives keys from signed URLs. Concrete
+`*http.Client` values are copied with redirects disabled; storage also drops the
+cookie jar. A custom doer must enforce credential/redirect safety internally.
+
+Resilience observers receive `queued`, `admitted`, `rejected`, `released`,
+`state_changed` and `cooldown_set` snapshots with safe operation/state/reason fields.
+They are synchronous, may run concurrently, and run outside controller locks.
+Read IDs from the callback context; escape user overrides when logging and never
+use UUIDs as metric labels. Existing `WithObserver` still observes the installed
+HTTPDoer's final result up to headers, including local wrapper refusals; its
+Duration includes admission wait. Use resilience events to distinguish no-send
+refusals and wait time. `RequestEvent` fields and existing signatures are unchanged.

@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.1.0 — 2026-12-06
+
+- API requests automatically receive UUIDv7 Session-Id, X-Request-Id and Trace-Id
+  headers, with explicit context/client overrides and resolved hook metadata.
+  The existing public RequestEvent layout and v1 signatures are unchanged.
+- Optional `resilience` controllers independently enable logical in-flight,
+  global/per-RPC rate, 429 cooldown and circuit breaker policies. All are disabled
+  by default; immutable copied configuration controls thresholds and wait budgets.
+  No retries, execution timeout, physical RPS guarantee or shared global state.
+- Request bodies are closed by the layer refusing delegation; response body
+  lifetime owns in-flight slots, while half-open probes complete at Do return.
+  Storage controllers use a separate fixed group without adding SDK ID headers.
+- Runnable autonomous resilience example, escaped IDs in hook logs, and SDK
+  Makefile targets backed by the existing full standalone verification script.
+
 ## v1.0.0 — 2026-12-06
 
 First stable Go release targeting Outline v1.13.0. Both the root module and `/raw`
