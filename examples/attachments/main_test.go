@@ -17,10 +17,25 @@ import (
 // Catch a missing image link, lost download bytes, accidentally authenticated
 // storage request, overwrite of local files, or leaked temporary resources.
 func TestRunTransfersFilesAndCleansUp(t *testing.T) {
-	for _, failUpload := range []bool{false, true} {
-		t.Run(fmt.Sprint(failUpload), func(t *testing.T) {
+	for _, tc := range []struct {
+		name                               string
+		failUpload, sameBasename, existing bool
+	}{
+		{name: "normal"},
+		{name: "upload failure", failUpload: true},
+		{name: "same basename", sameBasename: true},
+		{name: "existing destination", existing: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			filePath, imagePath := filepath.Join(dir, "note.txt"), filepath.Join(dir, "photo.png")
+			if tc.sameBasename {
+				imageDir := filepath.Join(dir, "images")
+				if err := os.Mkdir(imageDir, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				imagePath = filepath.Join(imageDir, filepath.Base(filePath))
+			}
 			fileContent := []byte("example bytes ✓")
 			imageContent := append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 16)...)
 			if err := os.WriteFile(filePath, fileContent, 0o600); err != nil {
@@ -32,6 +47,12 @@ func TestRunTransfersFilesAndCleansUp(t *testing.T) {
 			outputDir := filepath.Join(dir, "downloads")
 			if err := os.Mkdir(outputDir, 0o700); err != nil {
 				t.Fatal(err)
+			}
+			existingPath := filepath.Join(outputDir, "downloaded-file-"+filepath.Base(filePath))
+			if tc.existing {
+				if err := os.WriteFile(existingPath, []byte("keep existing"), 0o600); err != nil {
+					t.Fatal(err)
+				}
 			}
 			uploaded := map[string][]byte{}
 			deleted := map[string]bool{}
@@ -80,7 +101,7 @@ func TestRunTransfersFilesAndCleansUp(t *testing.T) {
 				default:
 					id := strings.TrimPrefix(r.URL.Path, "/objects/")
 					if r.Method == http.MethodPut {
-						if failUpload {
+						if tc.failUpload {
 							w.WriteHeader(500)
 							return
 						}
@@ -99,13 +120,13 @@ func TestRunTransfersFilesAndCleansUp(t *testing.T) {
 			env := map[string]string{"OUTLINE_URL": server.URL, "OUTLINE_TOKEN": "test-token", "OUTLINE_COLLECTION_ID": "test-collection"}
 			var out, logs bytes.Buffer
 			err := run(context.Background(), func(k string) string { return env[k] }, []string{filePath, imagePath, outputDir}, &out, &logs)
-			if (err != nil) != failUpload {
+			if (err != nil) != (tc.failUpload || tc.existing) {
 				t.Fatalf("error %v", err)
 			}
 			if !deleted["example-doc"] || !deleted["1"] {
 				t.Errorf("cleanup %+v", deleted)
 			}
-			if failUpload {
+			if tc.failUpload {
 				if creates != 1 || updated {
 					t.Error("continued after failed upload")
 				}
@@ -114,7 +135,14 @@ func TestRunTransfersFilesAndCleansUp(t *testing.T) {
 			if !updated || !deleted["2"] {
 				t.Errorf("updated=%v cleanup=%v", updated, deleted)
 			}
-			for name, want := range map[string][]byte{"note.txt": fileContent, "photo.png": imageContent} {
+			if tc.existing {
+				got, err := os.ReadFile(existingPath)
+				if err != nil || string(got) != "keep existing" {
+					t.Fatalf("existing file changed: %q, %v", got, err)
+				}
+				return
+			}
+			for name, want := range map[string][]byte{"file-" + filepath.Base(filePath): fileContent, "image-" + filepath.Base(imagePath): imageContent} {
 				got, err := os.ReadFile(filepath.Join(outputDir, "downloaded-"+name))
 				if err != nil || !bytes.Equal(got, want) {
 					t.Errorf("download %s: %q, %v", name, got, err)

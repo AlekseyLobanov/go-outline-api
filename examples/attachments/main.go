@@ -75,7 +75,11 @@ func run(ctx context.Context, getenv func(string) string, args []string, out, lo
 		return fmt.Errorf("link example attachments: %w", err)
 	}
 	for index, attachment := range attachments {
-		destination := filepath.Join(args[2], "downloaded-"+filepath.Base(args[index]))
+		role := "file"
+		if index == 1 {
+			role = "image"
+		}
+		destination := filepath.Join(args[2], "downloaded-"+role+"-"+filepath.Base(args[index]))
 		// Existing local files are never overwritten by the example.
 		file, openErr := os.OpenFile(destination, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 		if openErr != nil {

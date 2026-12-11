@@ -61,7 +61,7 @@ go run ./examples/attachments /path/to/note.txt /path/to/photo.png ./example-dow
 [attachments/main.go](attachments/main.go) creates its own temporary document,
 streams a local file and an image to Outline, and adds a file link and an
 image link to that document using `IfRevision`. It downloads both to
-`downloaded-note.txt` and `downloaded-photo.png` in the specified existing
+`downloaded-file-note.txt` and `downloaded-image-photo.png` in the specified existing
 directory. It refuses to overwrite an existing local file. The image must
 have a recognizable image content type, such as PNG or JPEG.
 
