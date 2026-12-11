@@ -7,7 +7,7 @@ A typed Go client for Outline v1.13.0. Import `github.com/AlekseyLobanov/go-outl
 Requires **Go 1.24 or newer**. In your Go module:
 
 ```sh
-go get github.com/AlekseyLobanov/go-outline-api@latest
+go get github.com/AlekseyLobanov/go-outline-api@v1.1.1
 ```
 
 Import the facade as `outline`; the `raw` and optional `resilience` packages are
@@ -174,6 +174,11 @@ for hit, err := range client.Documents.Search(ctx, outline.SearchOptions{
 ```
 
 The iterator preserves filters on later pages. A break prevents the next fetch. Use SearchPage and PageRequest to fetch exactly one batch. Offset pagination sees the server's current data on each request.
+
+Search hits use the same Markdown document contract as Get and ListPage:
+`id`, `text` and `revision` must be present. Empty text and revision zero are
+valid; an incomplete document returns an error. Document URLs prefer the
+server's `path`, falling back to `url`. Context and ranking remain unchanged.
 
 ```go
 res, err := client.Raw().DocumentsInfo(ctx, raw.DocumentsInfoRequest{Id: &id})

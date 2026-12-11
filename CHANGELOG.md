@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.1.1 — 2026-12-11
+
+- SearchPage and Search now apply the same Markdown document validation and
+  URL mapping as Get and ListPage: prefer `path`, fall back to `url`, and
+  require `id`, `text`, and `revision`. Empty text and revision zero remain
+  valid. Search context, ranking and pagination are preserved.
+- Both public client constructors reject base URLs ending in an empty query
+  (`?`), preventing RPC paths from being interpreted as query parameters.
+- The attachments example prefixes download names with `file` or `image`,
+  allowing inputs with identical basenames while preserving existing files.
+- Public Go signatures and dependencies are unchanged. The server target
+  remains Outline v1.13.0 with filesystem storage and the 20 integration
+  exceptions listed in the README and capability manifest. S3 POST/PUT and
+  mail/OAuth live verification remain outside this release's claims.
+
 ## v1.1.0 — 2026-12-06
 
 - API requests automatically receive UUIDv7 Session-Id, X-Request-Id and Trace-Id
