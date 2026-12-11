@@ -86,7 +86,7 @@ See also the [changelog](CHANGELOG.md) and [capability manifest](spec/capabiliti
   Public root/raw signatures and `RequestEvent` remain compatible across v1.1.
 - **Simple metrics and logger integration.** `WithObserver` supplies operation,
   status, outcome and header duration; resolved correlation IDs come from context.
-  Connect the callback to your logger or metrics library without adopting an SDK
+  Connect the callback to your logger or metrics library without adopting a specific
   logging backend. The [hooks example](examples/hooks/main.go) shows escaped IDs
   in error logs and Prometheus text samples without UUID metric labels. It is a
   sample integration, not a built-in metrics exporter.
@@ -98,22 +98,14 @@ See also the [changelog](CHANGELOG.md) and [capability manifest](spec/capabiliti
 - **Explicit ownership and write safety.** Context deadlines and cancellation,
   typed errors with `errors.Is`/`errors.As`, revision-guarded Markdown edits and
   streamed file transfers fit application-controlled workflows. Storage transfers
-  use a separate unauthenticated client without SDK correlation headers. Writes
+  use a separate unauthenticated client without API correlation headers. Writes
   are not retried automatically; callers reconcile conflicts and unknown outcomes.
 - **Verified behavior for the supported server.** The release checks include
   Go 1.24 and the current toolchain, race tests, reproducible generation and at
   least 70% full and handwritten coverage in every Go package. The v1.1 release
   gate passed 135 live RPC contracts on Outline v1.13.0 with filesystem-backed
   storage; all 155 bindings have autonomous dispatch/model coverage. These are
-  the concrete checks behind using the SDK in production for this server target.
-
-**Remaining verification work:** clean-installation and S3 signed POST/PUT live
-runs, mail/OAuth live scenarios, and verification of other Outline versions or
-editions. Release verification declares [20 explicit integration exceptions](#integration-exceptions);
-those methods do not all have positive live verification for the supported
-configuration. Signed POST/PUT paths are tested autonomously. Retries, distributed quotas and decisions
-about ambiguous writes remain application responsibilities. See
-[compatibility and development](#compatibility-and-development) for the precise scope.
+  the concrete checks behind using the client in production for this server target.
 
 ## Read and edit Markdown
 
@@ -144,14 +136,14 @@ Runnable programs live in [`examples/`](examples/README.md):
 content; [`hooks`](examples/hooks) shows safe error logging and a Prometheus
 text metric through the public observer; [`attachments`](examples/attachments)
 streams a local file and image, links them in its own document and downloads them.
-Run them from this SDK repository, with the explicit environment described in
+Run them from this repository, with the explicit environment described in
 the examples guide.
 
 Get returns a Markdown body without the title, plus the document ID and current revision. The standard API representation is used. IfRevision sets lastRevision, including zero. Omitting IfRevision performs an unconditional replacement. Writes have one attempt. A timeout after sending a write may leave its outcome unknown. A caller that reads and edits shared notes should pass the revision from Get.
 
 ### Writing links to uploaded files
 
-Outline v1.13.0 parses an internal attachment link as a block. In a live round trip, writing `Notes [Download](/api/attachments.redirect?id=…)` removed “Notes” from the stored paragraph. For a native attachment, place the link in its own paragraph, separated by a blank line. This form preserved both the preceding text and the linked file in the exported ZIP. The SDK sends the Markdown verbatim. See the [server parsing rule](https://github.com/outline/outline/blob/v1.13.0/shared/editor/rules/links.ts#L65-L93).
+Outline v1.13.0 parses an internal attachment link as a block. In a live round trip, writing `Notes [Download](/api/attachments.redirect?id=…)` removed “Notes” from the stored paragraph. For a native attachment, place the link in its own paragraph, separated by a blank line. This form preserved both the preceding text and the linked file in the exported ZIP. The client sends the Markdown verbatim. See the [server parsing rule](https://github.com/outline/outline/blob/v1.13.0/shared/editor/rules/links.ts#L65-L93).
 
 ## Public interfaces
 
@@ -228,7 +220,7 @@ concurrent inserts, deletes or sorting changes can skip or repeat items.
 AppendMarkdown, PrependMarkdown and PatchMarkdown require IfRevision, including
 revision zero. Missing or negative revisions fail locally. ReplaceMarkdown keeps
 its existing unconditional behavior when IfRevision is omitted. For shared edits,
-always pass the revision from Get. The SDK performs no read-modify-write cycle,
+always pass the revision from Get. The client performs no read-modify-write cycle,
 implicit merge, retry or rebase. Read fresh state and let the caller decide how
 to handle ErrConflict.
 
@@ -261,7 +253,7 @@ correct the upstream schema's incompatible response envelopes.
 
 Pass a *http.Client to WithHTTPClient, or implement Do(*http.Request) (*http.Response, error). The client also accepts a base URL ending in /api. Supply an application timeout or a context deadline. For a shared proxy, TLS transport or connection pool with Resty, pass GetClient() from v2 or Client() from v3. Calls through the underlying net/http client execute transport wrappers. Resty's high-level request/response middleware runs only when executing a Resty request.
 
-WithObserver installs a synchronous callback per Outline RPC attempt. Operation, StatusCode, Outcome and Duration describe the HTTP exchange up to receipt of the headers. Streaming transfer and JSON decode errors travel back to the caller. Observers must support concurrent calls. WithStorageHTTPClient sets the unauthenticated HTTP client for signed file transfers; configure its proxy or trusted CAs separately. The SDK handles signed destinations and does not forward the Outline bearer token to storage.
+WithObserver installs a synchronous callback per Outline RPC attempt. Operation, StatusCode, Outcome and Duration describe the HTTP exchange up to receipt of the headers. Streaming transfer and JSON decode errors travel back to the caller. Observers must support concurrent calls. WithStorageHTTPClient sets the unauthenticated HTTP client for signed file transfers; configure its proxy or trusted CAs separately. The client handles signed destinations and does not forward the Outline bearer token to storage.
 
 Use errors.Is with ErrConflict, ErrNotFound, ErrUnauthorized, ErrForbidden and ErrRateLimited. Use errors.As to inspect *APIError and its RetryAfter. Context cancellation remains detectable through errors.Is.
 
@@ -272,10 +264,10 @@ Use errors.Is with ErrConflict, ErrNotFound, ErrUnauthorized, ErrForbidden and E
 - Some RPCs require a particular permission, feature or Outline edition. The operation list describes client coverage. The server enforces availability.
 - Go 1.24 or newer. Three pinned runtime dependencies provide OpenAPI union support, explicit nullable fields and UUID generation. The generator is a development tool and is pinned independently.
 - `./scripts/check.sh` runs formatting, vet, race tests and coverage. The report shows both total and handwritten statement coverage by package. Both full and handwritten coverage must be at least 70% in every package, including the examples. Operation-inventory tests exercise the generated method set.
-- The pinned generator's build requires Go 1.24.3 or newer. This does not raise the SDK's Go 1.24.0 runtime minimum: build that same pinned generator with the current toolchain and set `OAPI_CODEGEN` to its binary when running the minimum-toolchain gate.
-- `python3 tools/generate.py --check` verifies generated files. `python3 tools/generate.py` regenerates them. The script checks the upstream schema digest before applying version-specific corrections. Commit the resulting Go files so SDK consumers do not need Python or a generator.
+- The pinned generator's build requires Go 1.24.3 or newer. This does not raise the client's Go 1.24.0 runtime minimum: build that same pinned generator with the current toolchain and set `OAPI_CODEGEN` to its binary when running the minimum-toolchain gate.
+- `python3 tools/generate.py --check` verifies generated files. `python3 tools/generate.py` regenerates them. The script checks the upstream schema digest before applying version-specific corrections. Commit the resulting Go files so client users do not need Python or a generator.
 
-SDK code is licensed under AGPL-3.0-only. The upstream OpenAPI specification retains its original notice in spec/LICENSE.
+The client code is licensed under AGPL-3.0-only. The upstream OpenAPI specification retains its original notice in spec/LICENSE.
 
 
 ## Integration tests
@@ -285,6 +277,11 @@ forces integration flags off even when credentials are inherited. Local
 `httptest` servers still exercise the real HTTP transport. Live checks compile
 as ordinary `_test.go` files in this module and use only Go's standard testing
 tools. Live tests require an explicitly configured test installation.
+
+Run `make integration` to provision fresh Outline v1.13.0 installations and test
+filesystem storage plus S3 signed POST/PUT uploads. See the
+[portable integration runner](integration/README.md) for prerequisites, profiles
+and the manual CI workflow.
 
 Provide `OUTLINE_URL` and `OUTLINE_TOKEN` through the process environment. The
 URL must be HTTP(S), without userinfo, query or fragment; it may end in `/api`.
@@ -343,57 +340,6 @@ for a complete integration report. A green diagnostic `go test` with skips does
 not constitute that report. Configure the test installation and provision the
 required fixtures before running live checks.
 
-### Integration exceptions
-
-The v1 server target is Outline **v1.13.0**. Both the root and `/raw` import paths
-are stable public Go contracts; raw fields and nullable states are part of that
-promise. Fixing an upstream schema mistake after v1 does not permit silently
-breaking a public signature in a patch release. Other server versions require
-separate verification.
-
-Release verification accounts for all **155** RPCs in
-[`spec/capabilities.json`](spec/capabilities.json). It requires positive live
-scenarios for **135** contracts and records **20** explicit exceptions:
-
-- Mail/OAuth: `users.notificationsSubscribe`, `users.notificationsUnsubscribe`,
-  `users.resendInvite`, all `oauthClients.*` and `oauthAuthentications.*` have no
-  integration tests in this release. This does not classify them as
-  unsupported. Autonomous dispatch/model tests still cover their SDK bindings.
-- `documents.empty_trash`, `collections.export_all`, `auth.delete` require
-  a disposable test installation and are excluded from the standard integration
-  profile. Logout revokes all credentials of its identity.
-- Five `dataAttributes.*` operations and `documents.answerQuestion` are absent
-  from the inspected public v1.13.0 API/plugin source trees and have no positive
-  live verification. Private editions/plugins may provide them. See
-  [pinned sources and limitations](spec/README.md).
-
-Live release verification covers filesystem-backed storage. Clean-installation
-and S3 signed POST/PUT live verification remain outstanding; autonomous signed
-POST/PUT tests cover the SDK transport paths. Verification status is reported
-separately from API availability.
-
-`scripts/readiness.py` summarizes one root-package `go test -json` run. It ignores
-Output text, records metadata/digests, and distinguishes executed pass/fail/skip
-from missing events. A filtered or skipped test cannot count as passed; a failure
-dominates a successful repeat. Set `STORAGE_PROFILE` to the applicable profile
-listed by `python3 scripts/readiness.py --help`, then generate evidence for the
-exact clean SDK commit:
-
-```sh
-python3 scripts/readiness.py integration-events.json \
-    --sdk-sha "$(git rev-parse HEAD)" \
-    --outline-version 1.13.0 \
-    --outline-image docker.io/outlinewiki/outline:1.13.0 \
-    --storage-profile "$STORAGE_PROFILE" \
-    --output integration-readiness.json --require-complete
-```
-
-The image argument must identify the image actually used by the provisioner; use
-its digest when available. Run this on a clean tested tree: the SHA argument is
-metadata, not a verification that uncommitted files match it. Do not combine
-historical runs or storage profiles. The trusted manual CI job saves the real Go
-JSON event stream; normal PR jobs never receive live credentials.
-
 ## API correlation
 
 API requests automatically carry UUIDv7 `Session-Id`, `X-Request-Id` and `Trace-Id`.
@@ -424,7 +370,7 @@ if err != nil { /* handle client configuration error */ }
 _ = client
 ```
 
-Import `github.com/AlekseyLobanov/go-outline-api/resilience` alongside the SDK.
+Import `github.com/AlekseyLobanov/go-outline-api/resilience` alongside the client.
 For breaker-only control, start with a fresh `DefaultConfig` and set only
 `cfg.Breaker.Enabled = true`. In-flight, global rate, per-RPC rates, cooldown and
 breaker each enable independently; `Config{}` passes calls through without limits.
@@ -449,7 +395,7 @@ fields before `New`; it copies maps/slices and does not support hot reconfigurat
 Enabled limits must be positive, rates finite, wait budgets nonnegative. Values
 of disabled policies are ignored. `MaxPending=0` forbids queueing; `MaxWait=0`
 refuses unavailable admission immediately. Neither prevents an immediate free call.
-No SDK execution timeout is added: configure the user HTTP client or context.
+No client execution timeout is added: configure the user HTTP client or context.
 
 Admission checks context, then breaker, then availability and wait budget, and
 finally queue capacity. A cooldown beyond the budget yields `ErrCooldown` even
@@ -498,7 +444,7 @@ an in-flight slot even after its breaker probe has completed.
 
 One admission calls the delegate exactly once. User-owned retry, hedging and
 redirect loops may make multiple physical requests with the same IDs; controllers
-cannot observe those attempts or promise physical RPS. The SDK has no retries,
+cannot observe those attempts or promise physical RPS. The client has no retries,
 backoff, body replay, attempt-ID or safe-to-retry classifier.
 
 Sharing a controller between clients explicitly shares limits, cooldown and CB,

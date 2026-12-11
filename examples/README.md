@@ -1,7 +1,7 @@
 # Runnable API client examples
 
-These programs belong to the `go-outline-api` SDK. Run the commands below
-from the SDK repository root. They use only this SDK and the Go standard library.
+These programs belong to the `go-outline-api` client. Run the commands below
+from the repository root. They use only this client and the Go standard library.
 
 Provide `OUTLINE_URL` and `OUTLINE_TOKEN` in the process environment using
 your secret manager or shell. Do not put a token in command-line arguments
@@ -47,7 +47,7 @@ aggregation service, or success counter. Use your application's metrics
 library for those. The observer fires after HTTP headers arrive or a
 transport error occurs. Duration excludes reading and decoding the body:
 `outcome="success"` can therefore precede a decode failure. Check the returned
-SDK method error as shown. Callback writes are serialized because observers
+client method error as shown. Callback writes are serialized because observers
 may be called concurrently. Do not log request/response bodies, tokens, or
 signed URLs from hooks. The command has a 30-second deadline.
 
@@ -65,9 +65,9 @@ image link to that document using `IfRevision`. It downloads both to
 directory. It refuses to overwrite an existing local file. The image must
 have a recognizable image content type, such as PNG or JPEG.
 
-The example closes its input and output files; the SDK closes the download
+The example closes its input and output files; the client closes the download
 HTTP bodies. Files stream without buffering the whole source. Storage
-requests use the SDK's unauthenticated storage client, separate from the
+requests use the client's unauthenticated storage client, separate from the
 API client. Signed upload modes come from your Outline configuration;
 filesystem-backed storage and S3 require separate integration verification.
 
@@ -78,7 +78,7 @@ own 30-second deadline after the two-minute main deadline, and failure makes
 the command fail. Stderr prints resource IDs requiring manual cleanup. Local
 downloads remain for inspection; remove them yourself when done. A failed
 download can leave a partial local file, which should be removed before
-rerunning. As with other SDK writes, an unknown write result cannot guarantee
+rerunning. As with other client writes, an unknown write result cannot guarantee
 that every created server resource was returned to the caller for cleanup.
 
 ## Autonomous checks
@@ -90,7 +90,7 @@ INTEGRATION_TESTS=0 go test -race -cover ./examples/...
 Tests use local `httptest` servers and temporary files. They do not execute
 `main` or contact the configured Outline instance. They verify saved-content
 printing, safe hook output, file/image transfers, and cleanup after a failed
-upload. All examples compile as part of the SDK's normal `go test ./...`.
+upload. All examples compile as part of the client's normal `go test ./...`.
 
 ## resilience (autonomous)
 
@@ -102,7 +102,7 @@ go run ./examples/resilience
 It needs no environment variables and does not contact Outline. It demonstrates
 in-flight Max=3 with CB disabled, then CB with in-flight disabled, Burst=2 as an
 independent rate setting, and cancellation before admission. Repeated local 503s
-open only the second controller. The SDK never retries. Close raw response bodies
+open only the second controller. The client never retries. Close raw response bodies
 to release in-flight slots, including on non-2xx responses.
 
 Stderr contains escaped correlation IDs and safe event fields; stdout contains

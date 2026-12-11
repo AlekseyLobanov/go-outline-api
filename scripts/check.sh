@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run from the SDK root with a Go compiler, a C compiler and Python 3.
+# Run from the module root with a Go compiler, a C compiler and Python 3.
 set -eu
 # Inherited credentials never enable live tests in the autonomous gate.
 export INTEGRATION_TESTS=0 INTEGRATION_TESTS_WRITE=0 INTEGRATION_TESTS_DISPOSABLE=0

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add a portable disposable Outline runner and manual CI matrix for clean
+  filesystem storage and S3 signed POST/PUT integration scenarios.
+
 ## v1.1.1 — 2026-12-11
 
 - SearchPage and Search now apply the same Markdown document validation and
@@ -12,7 +17,7 @@
   allowing inputs with identical basenames while preserving existing files.
 - Public Go signatures and dependencies are unchanged. The server target
   remains Outline v1.13.0 with filesystem storage and the 20 integration
-  exceptions listed in the README and capability manifest. S3 POST/PUT and
+  exceptions listed in the capability manifest. S3 POST/PUT and
   mail/OAuth live verification remain outside this release's claims.
 
 ## v1.1.0 — 2026-12-06
@@ -26,8 +31,8 @@
   No retries, execution timeout, physical RPS guarantee or shared global state.
 - Request bodies are closed by the layer refusing delegation; response body
   lifetime owns in-flight slots, while half-open probes complete at Do return.
-  Storage controllers use a separate fixed group without adding SDK ID headers.
-- Runnable autonomous resilience example, escaped IDs in hook logs, and SDK
+  Storage controllers use a separate fixed group without adding client ID headers.
+- Runnable autonomous resilience example, escaped IDs in hook logs, and client
   Makefile targets backed by the existing full standalone verification script.
 
 ## v1.0.0 — 2026-12-06

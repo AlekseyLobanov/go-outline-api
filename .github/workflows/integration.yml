@@ -1,0 +1,24 @@
+name: Fresh Outline integration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [clean-local, s3-post, s3-put]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run fresh Outline scenarios
+        run: python3 integration/run.py --profile '${{ matrix.profile }}' --output integration-results/ci
+      - name: Save actual events and readiness
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: outline-${{ matrix.profile }}
+          path: integration-results/ci/
+          if-no-files-found: warn

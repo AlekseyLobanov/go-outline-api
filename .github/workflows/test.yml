@@ -1,4 +1,4 @@
-name: SDK checks
+name: Client checks
 on:
   push:
   pull_request:

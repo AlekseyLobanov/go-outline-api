@@ -8,13 +8,13 @@
 
 The JSON file is a byte-for-byte copy of the upstream BSD-3-Clause specification. Its SHA-256 is `b80651c70b8fce3bdc7a6d49c92bf2ae9a9d8667bfea55b12e913e5bc3d79963`. The upstream license is in this directory. The API document's `info.version` is independent of the server release number.
 
-Run `python3 tools/generate.py` from the module root. It applies the tagged-server corrections in memory, generates Go models with oapi-codegen and emits typed methods that share the SDK transport. `python3 tools/generate.py --check` performs a byte comparison. Regeneration requires Python 3 and Go with access to the pinned generator or its populated module cache. Consumers compile the committed Go files. For an offline regeneration with a preinstalled v2.7.0 binary, set `OAPI_CODEGEN` to its path.
+Run `python3 tools/generate.py` from the module root. It applies the tagged-server corrections in memory, generates Go models with oapi-codegen and emits typed methods that share the client transport. `python3 tools/generate.py --check` performs a byte comparison. Regeneration requires Python 3 and Go with access to the pinned generator or its populated module cache. Consumers compile the committed Go files. For an offline regeneration with a preinstalled v2.7.0 binary, set `OAPI_CODEGEN` to its path.
 
 ## Coverage
 
-The pinned specification has **153 named POST operations**. The SDK also includes `relationships.info` and `relationships.list` from [the tagged relationships handler](https://github.com/outline/outline/blob/v1.13.0/server/routes/api/relationships/relationships.ts). Set exactly one of `documentId` and `reverseDocumentId` for the latter. Opposite documents are filtered by permissions after database pagination. `Operations()` returns a fresh, sorted slice of all 155 names.
+The pinned specification has **153 named POST operations**. The client also includes `relationships.info` and `relationships.list` from [the tagged relationships handler](https://github.com/outline/outline/blob/v1.13.0/server/routes/api/relationships/relationships.ts). Set exactly one of `documentId` and `reverseDocumentId` for the latter. Opposite documents are filtered by permissions after database pagination. `Operations()` returns a fresh, sorted slice of all 155 names.
 
-A generated request/response pair describes the normal JSON representation used by the SDK. An operation can require a particular role, edition, feature configuration or authentication type. Validation and authorization run on the server. Fields with an unconstrained or extensible schema may be maps. For instance, filter leaf values depend on the field/operator pair. String identifiers remain strings to accommodate documented slugs and UUIDs. Optional nullable fields support omitted, null and value states through `nullable.Nullable[T]`.
+A generated request/response pair describes the normal JSON representation used by the client. An operation can require a particular role, edition, feature configuration or authentication type. Validation and authorization run on the server. Fields with an unconstrained or extensible schema may be maps. For instance, filter leaf values depend on the field/operator pair. String identifiers remain strings to accommodate documented slugs and UUIDs. Optional nullable fields support omitted, null and value states through `nullable.Nullable[T]`.
 
 ## Differences applied to the source contract
 
@@ -23,7 +23,7 @@ A generated request/response pair describes the normal JSON representation used 
 | Pagination | Input `limit` and `offset` are integers. Output `PageInfo` also carries `total` and `nextPath` when present. The pagination middleware constructs `nextPath` before fetching data. |
 | Documents | The default representation exposes Markdown in `data.text`. Version-specific frontend representations have different envelopes. Revision numbers are integers. The body of `documents.update` accepts a zero or positive `lastRevision`. |
 | Revision export and collection import | JSON `revisions.export` returns `data` as a Markdown string. `collections.import` returns `success: true` and schedules a background import without a FileOperation response. |
-| Exports and import | Document/revision exports support content negotiation. Nested document export returns a job. The SDK streams file uploads and downloads. `fileOperations.redirect` returns a redirect to a signed URL. |
+| Exports and import | Document/revision exports support content negotiation. Nested document export returns a job. The client streams file uploads and downloads. `fileOperations.redirect` returns a redirect to a signed URL. |
 | Attachments | The presenter includes `id`. Upload creation accepts a client ID and defaults the content type if omitted. File storage may prescribe PUT or multipart POST. |
 | Reads and patch operations | `revisions.list` requires a document ID. `revisions.info` can select by document ID, `groups.info` by external ID and `users.info` may select the authenticated user. An omitted group name or share publication flag must survive a partial update. |
 | Subscriptions and templates | All three subscription request types and the response use the literal `documents.update`. A published template needs a nonempty ProseMirror document; `ProseMirrorNode` exposes typed nodes, content and marks. Attachments expose the server’s preset values. |
@@ -53,11 +53,10 @@ The autonomous `TestCapabilityManifest` catches inventory drift. Public Go API
 availability, deployment capability, wire dispatch, statement coverage and live
 semantic verification are separate properties.
 
-Release verification targets Outline **v1.13.0** with filesystem-backed
-storage and these explicit integration exceptions:
+Release verification targets Outline **v1.13.0**. The [portable integration runner](../integration/README.md)
+provisions fresh filesystem and S3 signed POST/PUT profiles.
+The standard release profile retains these explicit integration exceptions:
 
-- Clean-installation and S3 signed POST/PUT live verification remain outstanding.
-  Autonomous signed POST/PUT tests cover the SDK transport paths.
 - `users.notificationsSubscribe`, `users.notificationsUnsubscribe`,
   `users.resendInvite`, all `oauthClients.*` and `oauthAuthentications.*`:
   mail/OAuth integration tests are outside the current v1 scope, without
@@ -82,7 +81,7 @@ have produced rows for a fresh document.
 [insights]: https://github.com/outline/outline/blob/f1f5fd364842916af8c4996c75ee3bed3b30aad4/server/routes/api/documents/documents.ts#L779
 
 The optional `scripts/readiness.py` adapter consumes one `go test -json -count=1`
-root-package run and this manifest. It requires the exact tested SDK SHA, server
+root-package run and this manifest. It requires the exact tested client SHA, server
 version/image identifier and storage profile; records spec/manifest/generator
 digests; and never copies test Output into the report. An RPC is positive only
 when one of its declared scenarios actually ran and passed; any declared
