@@ -57,7 +57,7 @@ func New(baseURL string, options ...Option) (*Client, error) {
 
 func newWithIDs(baseURL string, newID func() (uuid.UUID, error), options ...Option) (*Client, error) {
 	u, err := url.Parse(baseURL)
-	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
 		return nil, errors.New("outline: expected an HTTP(S) instance or API URL without credentials, query or fragment")
 	}
 	base := strings.TrimRight(u.String(), "/")
