@@ -3,6 +3,7 @@ package outline
 import (
 	"context"
 	"errors"
+	"fmt"
 	"iter"
 	"time"
 
@@ -148,13 +149,32 @@ type SearchHit struct {
 }
 
 // SearchPage returns one page and the server-reported total, when available.
+// Each hit has the same Markdown document guarantees as Get and ListPage.
+// A response missing a document's id, text, or revision returns an error.
 func (s DocumentsService) SearchPage(ctx context.Context, opts SearchOptions, req PageRequest) (*Page[SearchHit], error) {
 	body := struct {
 		Query        string `json:"query"`
 		CollectionID string `json:"collectionId,omitempty"`
 		PageRequest
 	}{opts.Query, opts.CollectionID, req}
-	return pageCall[SearchHit](ctx, s.rpc, "documents.search", body, req)
+	type searchHit struct {
+		Document *raw.Document `json:"document"`
+		Context  string        `json:"context"`
+		Ranking  float64       `json:"ranking"`
+	}
+	page, err := pageCall[searchHit](ctx, s.rpc, "documents.search", body, req)
+	if err != nil {
+		return nil, err
+	}
+	result := &Page[SearchHit]{Offset: page.Offset, Limit: page.Limit, Total: page.Total, Items: make([]SearchHit, 0, len(page.Items))}
+	for i, item := range page.Items {
+		doc, err := markdownDocument(item.Document)
+		if err != nil {
+			return nil, fmt.Errorf("outline: documents.search hit %d: %w", i, err)
+		}
+		result.Items = append(result.Items, SearchHit{Document: *doc, Context: item.Context, Ranking: item.Ranking})
+	}
+	return result, nil
 }
 
 // Search lazily iterates search hits. Breaking the range stops all further

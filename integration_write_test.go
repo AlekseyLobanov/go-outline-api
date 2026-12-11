@@ -109,6 +109,10 @@ func checkWriteIntegration(t *testing.T, ctx context.Context, c *outline.Client,
 				if found[hit.Document.ID] {
 					t.Fatal("duplicate hit on distinct pages")
 				}
+				full, err := c.Documents.Get(ctx, hit.Document.ID)
+				if err != nil || hit.Document.URL == "" || hit.Document.URL != full.URL || hit.Document.Markdown != full.Markdown || hit.Document.Revision != full.Revision {
+					t.Fatal("search and Get returned different Markdown document fields")
+				}
 				found[hit.Document.ID] = true
 			}
 			if found[parent.ID] && found[child.ID] && len(found) == 2 {

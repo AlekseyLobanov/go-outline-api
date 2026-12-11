@@ -213,11 +213,11 @@ func TestPaginationUsesServerLimitAndOverflowStops(t *testing.T) {
 					// A total is necessary to continue a short page; total=maxInt
 					// permits the first advance, then the second advance overflows.
 					limit := int(^uint(0)>>1)/2 + 1
-					fmt.Fprintf(w, `{"data":[{}],"pagination":{"offset":%d,"limit":%d,"total":%d}}`, (calls-1)*limit, limit, int(^uint(0)>>1))
+					fmt.Fprintf(w, `{"data":[{"document":{"id":"doc","text":"","revision":0}}],"pagination":{"offset":%d,"limit":%d,"total":%d}}`, (calls-1)*limit, limit, int(^uint(0)>>1))
 					return
 				}
 				if calls == 1 {
-					fmt.Fprint(w, `{"data":[{},{}],"pagination":{"offset":0,"limit":2}}`)
+					fmt.Fprint(w, `{"data":[{"document":{"id":"a","text":"","revision":0}},{"document":{"id":"b","text":"","revision":0}}],"pagination":{"offset":0,"limit":2}}`)
 					return
 				}
 				if body["offset"] != float64(2) || body["limit"] != float64(10) {

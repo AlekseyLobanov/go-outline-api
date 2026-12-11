@@ -184,7 +184,7 @@ func TestSearchPreservesFiltersAndPagination(t *testing.T) {
 		offset := int(body["offset"].(float64))
 		var items []map[string]any
 		for i := offset; i < offset+pageSize && i < 4; i++ {
-			items = append(items, map[string]any{"context": "match", "ranking": 0.5, "document": map[string]any{"id": fmt.Sprint(i)}})
+			items = append(items, map[string]any{"context": "match", "ranking": 0.5, "document": map[string]any{"id": fmt.Sprint(i), "text": "", "revision": 0}})
 		}
 		respond(t, w, map[string]any{"data": items, "pagination": map[string]any{"offset": offset, "limit": pageSize, "total": 4, "nextPath": "unusable"}})
 	})
@@ -232,11 +232,11 @@ func TestPaginationErrorsAndAbsentTotal(t *testing.T) {
 		wantItems int
 		wantError bool
 	}{
-		{"short", `{"data":[{}],"pagination":{"offset":0,"limit":2,"nextPath":"always"}}`, false, 1, false},
+		{"short", `{"data":[{"document":{"id":"doc","text":"","revision":0}}],"pagination":{"offset":0,"limit":2,"nextPath":"always"}}`, false, 1, false},
 		{"empty", `{"data":[],"pagination":{"offset":0,"limit":2,"nextPath":"always"}}`, false, 0, false},
 		{"missing-data", `{"pagination":{"offset":0,"limit":2}}`, false, 0, true},
 		{"bad-offset", `{"data":[],"pagination":{"offset":5,"limit":2}}`, false, 0, true},
-		{"page-two-fails", `{"data":[{},{}],"pagination":{"offset":0,"limit":2}}`, true, 2, true},
+		{"page-two-fails", `{"data":[{"document":{"id":"a","text":"","revision":0}},{"document":{"id":"b","text":"","revision":0}}],"pagination":{"offset":0,"limit":2}}`, true, 2, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var calls atomic.Int32
