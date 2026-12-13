@@ -11,8 +11,6 @@ be an HTTP(S) Outline instance or API URL without userinfo, query, or fragment.
 The `hello` and `attachments` examples also require an explicit
 `OUTLINE_COLLECTION_ID`. Use a collection you own on a test installation:
 these programs write to Outline. The `hooks` example only reads `auth.info`.
-The integration test flags do not enable or disable these commands; running
-an example explicitly performs its documented requests.
 
 ## hello
 
@@ -68,8 +66,7 @@ have a recognizable image content type, such as PNG or JPEG.
 The example closes its input and output files; the client closes the download
 HTTP bodies. Files stream without buffering the whole source. Storage
 requests use the client's unauthenticated storage client, separate from the
-API client. Signed upload modes come from your Outline configuration;
-filesystem-backed storage and S3 require separate integration verification.
+API client. Signed upload modes come from your Outline configuration.
 
 On completion or error it deletes only attachments and the document created
 by this invocation. `documents.delete` uses the ordinary Outline deletion
@@ -80,17 +77,6 @@ downloads remain for inspection; remove them yourself when done. A failed
 download can leave a partial local file, which should be removed before
 rerunning. As with other client writes, an unknown write result cannot guarantee
 that every created server resource was returned to the caller for cleanup.
-
-## Autonomous checks
-
-```sh
-INTEGRATION_TESTS=0 go test -race -cover ./examples/...
-```
-
-Tests use local `httptest` servers and temporary files. They do not execute
-`main` or contact the configured Outline instance. They verify saved-content
-printing, safe hook output, file/image transfers, and cleanup after a failed
-upload. All examples compile as part of the client's normal `go test ./...`.
 
 ## resilience (autonomous)
 

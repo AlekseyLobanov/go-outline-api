@@ -3,3 +3,4 @@ __pycache__/
 /integration-events.json
 /integration-readiness.json
 /integration-results/
+.env
